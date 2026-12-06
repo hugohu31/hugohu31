@@ -1,12 +1,14 @@
 {
-  "generated_at_utc": "2026-12-06 14:46 UTC",
+  "generated_at_utc": "2026-12-06 15:04 UTC",
   "codeforces_solved": 419,
   "atcoder_solved": 5,
   "total_solved": 424,
+  "codeforces_contests": 12,
+  "atcoder_contests": 9,
   "codeforces_rating": 1688,
   "codeforces_peak_rating": 1834,
   "atcoder_rating": 795,
   "atcoder_peak_rating": 795,
-  "codeforces_tags_classified": 379,
-  "atcoder_tags_classified": 5
+  "codeforces_tag_occurrences": 1278,
+  "atcoder_tag_occurrences": 6
 }

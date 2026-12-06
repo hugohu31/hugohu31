@@ -36,90 +36,23 @@ _last_cf = 0.0
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
           "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
-# Canonical categories shown on the profile, in a fixed order.
-CATEGORIES = [
-    "Dynamic Programming",
-    "Graph",
-    "Data Structures",
-    "Math",
-    "Greedy",
-    "Binary Search",
-    "String",
-    "DFS / BFS",
+# Palette used by the tag-distribution pie chart and its legend.
+PIE_COLORS = [
+    "#2563eb",  # blue
+    "#f59e0b",  # orange
+    "#10b981",  # green
+    "#ef4444",  # red
+    "#8b5cf6",  # purple
+    "#eab308",  # yellow
+    "#14b8a6",  # teal
+    "#ec4899",  # pink
+    "#64748b",  # gray (Other)
 ]
 
-# Codeforces official tags -> canonical categories.
-CF_TAG_CATEGORY = {
-    "dp": ("Dynamic Programming",),
-    "graphs": ("Graph",),
-    "trees": ("Graph",),
-    "shortest paths": ("Graph",),
-    "flows": ("Graph",),
-    "graph matchings": ("Graph",),
-    "2-sat": ("Graph",),
-    "data structures": ("Data Structures",),
-    "dsu": ("Data Structures",),
-    "math": ("Math",),
-    "number theory": ("Math",),
-    "combinatorics": ("Math",),
-    "probabilities": ("Math",),
-    "geometry": ("Math",),
-    "matrices": ("Math",),
-    "fft": ("Math",),
-    "chinese remainder theorem": ("Math",),
-    "game theory": ("Math",),
-    "greedy": ("Greedy",),
-    "binary search": ("Binary Search",),
-    "ternary search": ("Binary Search",),
-    "strings": ("String",),
-    "string suffix structures": ("String",),
-    "hashing": ("String",),
-    "dfs and similar": ("DFS / BFS",),
-}
-
-# Optional AtCoder tag mapping -> canonical categories. Both English and the
-# Chinese tag names used by community datasets are accepted.
-AC_TAG_CATEGORY = {
-    "dp": ("Dynamic Programming",),
-    "dynamic programming": ("Dynamic Programming",),
-    "动态规划": ("Dynamic Programming",),
-    "graph": ("Graph",),
-    "graphs": ("Graph",),
-    "图论": ("Graph",),
-    "图": ("Graph",),
-    "树": ("Graph",),
-    "最短路": ("Graph",),
-    "网络流": ("Graph",),
-    "图匹配": ("Graph",),
-    "data structure": ("Data Structures",),
-    "data structures": ("Data Structures",),
-    "数据结构": ("Data Structures",),
-    "并查集": ("Data Structures",),
-    "math": ("Math",),
-    "数学": ("Math",),
-    "数论": ("Math",),
-    "组合数学": ("Math",),
-    "概率论": ("Math",),
-    "几何": ("Math",),
-    "博弈论": ("Math",),
-    "矩阵": ("Math",),
-    "多项式": ("Math",),
-    "线性代数": ("Math",),
-    "高精度": ("Math",),
-    "greedy": ("Greedy",),
-    "贪心": ("Greedy",),
-    "binary search": ("Binary Search",),
-    "二分": ("Binary Search",),
-    "string": ("String",),
-    "strings": ("String",),
-    "字符串": ("String",),
-    "哈希": ("String",),
-    "后缀数据结构": ("String", "Data Structures"),
-    "dfs": ("DFS / BFS",),
-    "bfs": ("DFS / BFS",),
-    "search": ("DFS / BFS",),
-    "搜索": ("DFS / BFS",),
-}
+# Rating boundaries drawn as dashed reference lines.
+CF_RATING_THRESHOLDS = [1200, 1400, 1600, 1900, 2100, 2300, 2400, 2600, 3000]
+AC_RATING_THRESHOLDS = [400, 800, 1200, 1600, 2000, 2400, 2800, 3200]
+RATING_LINE_COLORS = ["#16a34a", "#0d9488", "#2563eb", "#7c3aed", "#db2777", "#f59e0b"]
 
 CF_HEATMAP_COLORS = ["#ebedf0", "#c7dcff", "#8bb8ff", "#3d84f5", "#1249c4"]
 AC_HEATMAP_COLORS = ["#ebedf0", "#c3e8da", "#82d2b5", "#2fa87a", "#0f6b4a"]
@@ -293,58 +226,278 @@ def shorten(value, limit):
     return text if len(text) <= limit else text[: limit - 1] + "…"
 
 
-def nice_step(raw):
-    if raw <= 0:
-        return 1.0
-    magnitude = 10 ** math.floor(math.log10(raw))
-    for multiplier in (1, 2, 2.5, 5, 10):
-        if raw <= multiplier * magnitude:
-            return multiplier * magnitude
-    return 10 * magnitude
+def icon_star(cx, cy, color):
+    points = []
+    for i in range(10):
+        angle = -math.pi / 2 + i * math.pi / 5
+        radius = 8.0 if i % 2 == 0 else 3.6
+        points.append(f"{cx + radius * math.cos(angle):.1f},{cy + radius * math.sin(angle):.1f}")
+    point_text = " ".join(points)
+    return f'<polygon points="{point_text}" fill="{color}"/>'
 
 
-def write_rating_svg(title, points, filename, color):
-    w, h, left, right, top, bottom = 900, 280, 65, 24, 48, 48
-    values = [p[1] for p in points] or [0]
-    low = max(0, min(values) - 100)
-    high = max(values) + 100
-    if high == low:
-        high += 1
-    plotted = points[-120:] or [(0, low)]
-    coords = []
-    for i, (_, value) in enumerate(plotted):
-        x = left + i * (w - left - right) / max(1, len(plotted) - 1)
-        y = top + (high - value) * (h - top - bottom) / (high - low)
-        coords.append((x, y))
-    poly = " ".join(f"{x:.1f},{y:.1f}" for x, y in coords)
-    grid = []
-    for i in range(5):
-        tick = low + (high - low) * i / 4
-        y = top + (high - tick) * (h - top - bottom) / (high - low)
-        grid.append(
-            f'<line x1="{left}" y1="{y:.1f}" x2="{w - right}" y2="{y:.1f}" stroke="#e5e7eb"/>'
-            f'<text x="{left - 10}" y="{y + 4:.1f}" text-anchor="end" '
-            f'font-size="12" fill="#6b7280">{tick:.0f}</text>'
-        )
-    circles = "".join(
-        f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3" fill="{color}"/>'
-        for x, y in coords[-20:]
+def icon_medal(cx, cy, color):
+    return (
+        f'<path d="M{cx - 4} {cy + 4} L{cx - 8} {cy + 13} L{cx} {cy + 10} '
+        f'L{cx + 8} {cy + 13} L{cx + 4} {cy + 4} Z" fill="{color}"/>'
+        f'<circle cx="{cx}" cy="{cy - 2}" r="7" fill="{color}"/>'
+        f'<circle cx="{cx}" cy="{cy - 2}" r="3" fill="#fff"/>'
     )
+
+
+def icon_bolt(cx, cy, color):
+    return (
+        f'<polygon points="{cx + 1},{cy - 11} {cx - 7},{cy + 1} {cx - 1},{cy + 1} '
+        f'{cx - 3},{cy + 11} {cx + 7},{cy - 2} {cx + 1},{cy - 2}" fill="{color}"/>'
+    )
+
+
+def icon_trophy(cx, cy, color):
+    return (
+        f'<path d="M{cx - 11} {cy - 10} H{cx + 11} V{cy - 3} '
+        f'A11 11 0 0 1 {cx - 11} {cy - 3} Z" fill="{color}"/>'
+        f'<path d="M{cx - 11} {cy - 7} C{cx - 19} {cy - 7} {cx - 19} {cy - 1} '
+        f'{cx - 11} {cy - 1}" fill="none" stroke="{color}" stroke-width="2"/>'
+        f'<path d="M{cx + 11} {cy - 7} C{cx + 19} {cy - 7} {cx + 19} {cy - 1} '
+        f'{cx + 11} {cy - 1}" fill="none" stroke="{color}" stroke-width="2"/>'
+        f'<rect x="{cx - 2}" y="{cy + 7}" width="4" height="5" fill="{color}"/>'
+        f'<rect x="{cx - 8}" y="{cy + 12}" width="16" height="3" rx="1.5" fill="{color}"/>'
+    )
+
+
+def icon_arrow(cx, cy, color, up=True):
+    if up:
+        points = (
+            f"{cx},{cy - 12} {cx - 10},{cy} {cx - 4},{cy} {cx - 4},{cy + 12} "
+            f"{cx + 4},{cy + 12} {cx + 4},{cy} {cx + 10},{cy}"
+        )
+    else:
+        points = (
+            f"{cx},{cy + 12} {cx - 10},{cy} {cx - 4},{cy} {cx - 4},{cy - 12} "
+            f"{cx + 4},{cy - 12} {cx + 4},{cy} {cx + 10},{cy}"
+        )
+    return f'<polygon points="{points}" fill="{color}"/>'
+
+
+def icon_calendar(cx, cy, color):
+    return (
+        f'<rect x="{cx - 11}" y="{cy - 9}" width="22" height="20" rx="3" '
+        f'fill="none" stroke="{color}" stroke-width="2"/>'
+        f'<line x1="{cx - 11}" y1="{cy - 3}" x2="{cx + 11}" y2="{cy - 3}" '
+        f'stroke="{color}" stroke-width="2"/>'
+        f'<line x1="{cx - 6}" y1="{cy - 13}" x2="{cx - 6}" y2="{cy - 7}" '
+        f'stroke="{color}" stroke-width="2" stroke-linecap="round"/>'
+        f'<line x1="{cx + 6}" y1="{cy - 13}" x2="{cx + 6}" y2="{cy - 7}" '
+        f'stroke="{color}" stroke-width="2" stroke-linecap="round"/>'
+    )
+
+
+def stat_line(y, icon, label, value, color):
+    return (
+        icon
+        + f'<text x="210" y="{y}" font-family="Arial,sans-serif" font-size="15" fill="#6b7280">'
+        f'{esc(label)}: <tspan font-weight="700" fill="{color}">{esc(value)}</tspan></text>'
+    )
+
+
+def write_profile_svg(platform, handle, badge, current, peak, rank_label, rank_value,
+                      color, filename):
+    w, h = 900, 190
+    initial = (handle[:1] or "?").upper()
+    badge_w = max(54.0, len(badge) * 7.5 + 20)
+    badge_x = min(180 + len(handle) * 15.5 + 14, w - 24 - badge_w)
     svg = (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 {w} {h}" '
-        f'role="img" aria-label="{esc(title)}">'
-        f'<rect width="{w}" height="{h}" rx="12" fill="#fff"/>'
-        f'<text x="{left}" y="28" font-family="Arial,sans-serif" font-size="18" '
-        f'font-weight="700" fill="#111827">{esc(title)}</text>'
-        + "".join(grid) +
-        f'<polyline points="{poly}" fill="none" stroke="{color}" stroke-width="3" '
-        f'stroke-linecap="round" stroke-linejoin="round"/>'
-        + circles +
-        f'<text x="{left}" y="{h - 12}" font-size="11" fill="#6b7280">Oldest</text>'
-        f'<text x="{w - right}" y="{h - 12}" text-anchor="end" font-size="11" '
-        f'fill="#6b7280">Latest · {len(points):,} rated contests</text></svg>'
+        f'role="img" aria-label="{esc(platform)} profile">'
+        f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="14" fill="#fff" stroke="#e5e7eb"/>'
+        f'<text x="{w - 24}" y="36" text-anchor="end" font-family="Arial,sans-serif" '
+        f'font-size="11" letter-spacing="1.5" fill="#9ca3af">{esc(platform.upper())}</text>'
+        f'<circle cx="100" cy="95" r="60" fill="none" stroke="{color}" '
+        f'stroke-opacity="0.15" stroke-width="8"/>'
+        f'<circle cx="100" cy="95" r="50" fill="{color}" fill-opacity="0.12" '
+        f'stroke="{color}" stroke-width="3"/>'
+        f'<text x="100" y="109" text-anchor="middle" font-family="Arial,sans-serif" '
+        f'font-size="38" font-weight="700" fill="{color}">{esc(initial)}</text>'
+        f'<text x="180" y="66" font-family="Arial,sans-serif" font-size="28" '
+        f'font-weight="700" fill="#111827">{esc(handle)}</text>'
+        f'<rect x="{badge_x:.1f}" y="44" width="{badge_w:.1f}" height="26" rx="13" fill="{color}"/>'
+        f'<text x="{badge_x + badge_w / 2:.1f}" y="61" text-anchor="middle" '
+        f'font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#fff">'
+        f'{esc(badge)}</text>'
+        + stat_line(110, icon_star(190, 105, "#f59e0b"), "Current Rating", current, color)
+        + stat_line(140, icon_medal(190, 135, "#ec4899"), "Max Rating", peak, color)
+        + stat_line(170, icon_bolt(190, 165, "#10b981"), rank_label, rank_value, color)
+        + "</svg>"
     )
     (ASSETS / filename).write_text(svg, encoding="utf-8")
+
+
+def write_contest_stats_svg(title, cards, filename):
+    w, h = 900, 334
+    card_w, card_h = 272, 120
+    left, top, gap_x, gap_y = 24, 58, 18, 18
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 {w} {h}" '
+        f'role="img" aria-label="{esc(title)}">',
+        f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="14" fill="#fff" stroke="#e5e7eb"/>',
+        f'<text x="28" y="38" font-family="Arial,sans-serif" font-size="20" '
+        f'font-weight="700" fill="#111827">{esc(title)}</text>',
+    ]
+    for index, (icon_name, icon_color, value, label) in enumerate(cards):
+        column, row = index % 3, index // 3
+        x = left + column * (card_w + gap_x)
+        y = top + row * (card_h + gap_y)
+        cx, cy = x + card_w / 2, y + 30
+        if icon_name == "trophy":
+            icon = icon_trophy(cx, cy, icon_color)
+        elif icon_name == "up":
+            icon = icon_arrow(cx, cy, icon_color, up=True)
+        elif icon_name == "down":
+            icon = icon_arrow(cx, cy, icon_color, up=False)
+        else:
+            icon = icon_calendar(cx, cy, icon_color)
+        parts.append(
+            f'<rect x="{x}" y="{y}" width="{card_w}" height="{card_h}" rx="10" '
+            f'fill="#f8fafc" stroke="#e5e7eb"/>'
+        )
+        parts.append(icon)
+        parts.append(
+            f'<text x="{cx:.1f}" y="{y + 78}" text-anchor="middle" '
+            f'font-family="Arial,sans-serif" font-size="22" font-weight="700" '
+            f'fill="#111827">{esc(value)}</text>'
+        )
+        parts.append(
+            f'<text x="{cx:.1f}" y="{y + 102}" text-anchor="middle" '
+            f'font-family="Arial,sans-serif" font-size="12" fill="#6b7280">'
+            f'{esc(label)}</text>'
+        )
+    parts.append("</svg>")
+    (ASSETS / filename).write_text("".join(parts), encoding="utf-8")
+
+
+def write_rating_svg(title, points, filename, color, thresholds):
+    w, h = 900, 360
+    left, right, top, bottom = 76, 30, 72, 58
+    plot_w, plot_h = w - left - right, h - top - bottom
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 {w} {h}" '
+        f'role="img" aria-label="{esc(title)}">',
+        f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="14" fill="#fff" stroke="#e5e7eb"/>',
+        f'<text x="28" y="38" font-family="Arial,sans-serif" font-size="20" '
+        f'font-weight="700" fill="#111827">{esc(title)}</text>',
+    ]
+    if not points:
+        parts.append(
+            f'<text x="{w / 2:.1f}" y="{top + plot_h / 2:.1f}" text-anchor="middle" '
+            f'font-size="13" fill="#9ca3af">No rated contests yet</text></svg>'
+        )
+        (ASSETS / filename).write_text("".join(parts), encoding="utf-8")
+        return
+
+    values = [point[1] for point in points]
+    low = max(0, min(values) - 100)
+    high = max(values) + 100
+    if high <= low:
+        high = low + 1
+    plotted = points[-120:]
+
+    visible = [threshold for threshold in thresholds if low <= threshold <= high]
+    if len(visible) > 5:
+        indices = sorted({round(i * (len(visible) - 1) / 4) for i in range(5)})
+        visible = [visible[index] for index in indices]
+    if not visible:
+        span = high - low
+        visible = sorted({int(low + span * i / 4) for i in range(1, 4)})
+
+    def x_of(index):
+        return left + index * plot_w / max(1, len(plotted) - 1)
+
+    def y_of(value):
+        return top + (high - value) * plot_h / (high - low)
+
+    parts.append(
+        f'<rect x="{left}" y="{top}" width="{plot_w}" height="{plot_h}" rx="8" '
+        f'fill="none" stroke="#eef1f5"/>'
+    )
+
+    count = len(plotted)
+    if count > 1:
+        step = max(1, count // 4)
+        label_indices = list(range(0, count - 1, step))
+        if label_indices and count - 1 - label_indices[-1] < step:
+            label_indices[-1] = count - 1
+        elif label_indices and label_indices[-1] != count - 1:
+            label_indices.append(count - 1)
+    else:
+        label_indices = [0]
+
+    for index in label_indices:
+        x = x_of(index)
+        parts.append(
+            f'<line x1="{x:.1f}" y1="{top}" x2="{x:.1f}" y2="{top + plot_h}" '
+            f'stroke="#eef1f5" stroke-dasharray="3 4"/>'
+        )
+
+    for index, threshold in enumerate(visible):
+        line_color = RATING_LINE_COLORS[index % len(RATING_LINE_COLORS)]
+        y = y_of(threshold)
+        parts.append(
+            f'<line x1="{left}" y1="{y:.1f}" x2="{left + plot_w}" y2="{y:.1f}" '
+            f'stroke="{line_color}" stroke-width="1.2" stroke-dasharray="4 4"/>'
+            f'<text x="{left - 12}" y="{y + 4:.1f}" text-anchor="end" '
+            f'font-size="11" fill="{line_color}">{threshold}</text>'
+        )
+
+    coords = [(x_of(index), y_of(value)) for index, (_, value) in enumerate(plotted)]
+    if len(coords) == 1:
+        path = f"M {coords[0][0]:.1f} {coords[0][1]:.1f}"
+    else:
+        path_parts = [f"M {coords[0][0]:.1f} {coords[0][1]:.1f}"]
+        for index in range(len(coords) - 1):
+            p0 = coords[index - 1] if index > 0 else coords[index]
+            p1 = coords[index]
+            p2 = coords[index + 1]
+            p3 = coords[index + 2] if index + 2 < len(coords) else p2
+            cp1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)
+            cp2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
+            path_parts.append(
+                f"C {cp1[0]:.1f} {cp1[1]:.1f} {cp2[0]:.1f} {cp2[1]:.1f} "
+                f"{p2[0]:.1f} {p2[1]:.1f}"
+            )
+        path = " ".join(path_parts)
+
+    def band_color(value):
+        band = 0
+        for index, threshold in enumerate(visible):
+            if value >= threshold:
+                band = index + 1
+        return RATING_LINE_COLORS[min(band, len(RATING_LINE_COLORS) - 1)]
+
+    parts.append(
+        f'<path d="{path}" fill="none" stroke="{color}" stroke-width="3" '
+        f'stroke-linecap="round" stroke-linejoin="round"/>'
+    )
+    for index, (x, y) in enumerate(coords):
+        radius = 5.0 if index == len(coords) - 1 else 3.5
+        parts.append(
+            f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{radius}" '
+            f'fill="{band_color(plotted[index][1])}" stroke="#fff" stroke-width="1.5"/>'
+        )
+
+    parts.append(
+        f'<line x1="{left}" y1="{top + plot_h}" x2="{left + plot_w}" '
+        f'y2="{top + plot_h}" stroke="#d1d5db"/>'
+    )
+    for index in label_indices:
+        x = x_of(index)
+        parts.append(
+            f'<line x1="{x:.1f}" y1="{top + plot_h}" x2="{x:.1f}" y2="{top + plot_h + 5}" '
+            f'stroke="#d1d5db"/>'
+            f'<text x="{x:.1f}" y="{h - 28}" text-anchor="middle" font-size="11" '
+            f'fill="#6b7280">Contest {index + 1}</text>'
+        )
+    parts.append("</svg>")
+    (ASSETS / filename).write_text("".join(parts), encoding="utf-8")
 
 
 def write_heatmap_svg(title, activity, filename, colors, weeks=53):
@@ -367,7 +520,7 @@ def write_heatmap_svg(title, activity, filename, colors, weeks=53):
             names[day].append(str(name))
 
     left, top, cell, pitch = 42, 66, 14, 16
-    width = left + weeks * pitch + 14
+    width = 900
     grid_bottom = top + 7 * pitch
     height = grid_bottom + 46
     total = sum(counts.values())
@@ -455,8 +608,9 @@ def write_heatmap_svg(title, activity, filename, colors, weeks=53):
     svg = (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 {width} {height}" '
         f'role="img" aria-label="{esc(title)}">'
-        f'<rect width="{width}" height="{height}" rx="12" fill="#fff"/>'
-        f'<text x="{left}" y="27" font-family="Arial,sans-serif" font-size="17" '
+        f'<rect x="1" y="1" width="{width - 2}" height="{height - 2}" rx="14" '
+        f'fill="#fff" stroke="#e5e7eb"/>'
+        f'<text x="{left}" y="29" font-family="Arial,sans-serif" font-size="19" '
         f'font-weight="700" fill="#111827">{esc(title)}</text>'
         f'<text x="{left}" y="46" font-family="Arial,sans-serif" font-size="11" '
         f'fill="#6b7280">{esc(subtitle)}</text>'
@@ -466,116 +620,175 @@ def write_heatmap_svg(title, activity, filename, colors, weeks=53):
     (ASSETS / filename).write_text(svg, encoding="utf-8")
 
 
-def write_histogram_svg(title, entries, filename, color, subtitle=""):
-    """Vertical histogram. ``entries`` is ``(axis label, count, full label)``."""
-    width, height = 900, 340
-    left, right, top, bottom = 56, 24, 64, 62
+def rounded_top_bar(x, y, width, height, radius, color, tip):
+    radius = min(radius, width / 2, height)
+    path = (
+        f"M{x:.1f} {y + height:.1f} L{x:.1f} {y + radius:.1f} "
+        f"Q{x:.1f} {y:.1f} {x + radius:.1f} {y:.1f} "
+        f"L{x + width - radius:.1f} {y:.1f} "
+        f"Q{x + width:.1f} {y:.1f} {x + width:.1f} {y + radius:.1f} "
+        f"L{x + width:.1f} {y + height:.1f} Z"
+    )
+    return f'<path d="{path}" fill="{color}"><title>{esc(tip)}</title></path>'
+
+
+def write_histogram_svg(title, entries, filename, color, x_label):
+    """Vertical histogram with rotated bucket labels and an axis title."""
+    width, height = 900, 400
+    left, right, top, bottom = 64, 28, 84, 84
     plot_w, plot_h = width - left - right, height - top - bottom
-    maximum = max((count for _, count, _ in entries), default=0)
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 {width} {height}" '
+        f'role="img" aria-label="{esc(title)}">',
+        f'<rect x="1" y="1" width="{width - 2}" height="{height - 2}" rx="14" '
+        f'fill="#fff" stroke="#e5e7eb"/>',
+        f'<text x="28" y="38" font-family="Arial,sans-serif" font-size="20" '
+        f'font-weight="700" fill="#111827">{esc(title)}</text>',
+    ]
+    if not entries:
+        parts.append(
+            f'<text x="{width / 2:.1f}" y="{top + plot_h / 2:.1f}" text-anchor="middle" '
+            f'font-size="13" fill="#9ca3af">No solved problems yet</text></svg>'
+        )
+        (ASSETS / filename).write_text("".join(parts), encoding="utf-8")
+        return
+
+    maximum = max(count for _, count, _ in entries)
     if maximum <= 4:
         axis_max, divisions = 4, 4
     else:
-        step = max(1, math.ceil(nice_step(maximum / 5.0)))
-        axis_max, divisions = step * 5, 5
+        raw = maximum / 4
+        if raw >= 5:
+            step = max(1, math.ceil(raw / 5) * 5)
+        else:
+            step = max(1, math.ceil(raw))
+        axis_max, divisions = step * 4, 4
 
-    grid = []
-    for i in range(divisions + 1):
-        value = axis_max * i / divisions
-        y = top + plot_h - plot_h * i / divisions
-        grid.append(
-            f'<line x1="{left}" y1="{y:.1f}" x2="{width - right}" y2="{y:.1f}" stroke="#eef1f5"/>'
+    for index in range(divisions + 1):
+        value = axis_max * index / divisions
+        y = top + plot_h - plot_h * index / divisions
+        parts.append(
+            f'<line x1="{left}" y1="{y:.1f}" x2="{left + plot_w}" y2="{y:.1f}" '
+            f'stroke="#e5e7eb" stroke-dasharray="3 4"/>'
             f'<text x="{left - 10}" y="{y + 4:.1f}" text-anchor="end" '
             f'font-size="11" fill="#6b7280">{value:g}</text>'
         )
 
-    bars = []
-    slot = plot_w / max(1, len(entries))
-    bar_w = min(54.0, slot * 0.62)
-    for i, (axis_label, count, full_label) in enumerate(entries):
-        center = left + slot * (i + 0.5)
-        x = center - bar_w / 2
-        bar_h = plot_h * count / axis_max
-        y = top + plot_h - bar_h
+    slot = plot_w / len(entries)
+    bar_w = min(30.0, slot * 0.6)
+    for index, (label, count, full_label) in enumerate(entries):
+        center = left + slot * (index + 0.5)
         if count:
-            bars.append(
-                f'<rect x="{x:.1f}" y="{y:.1f}" width="{bar_w:.1f}" height="{bar_h:.1f}" '
-                f'rx="3" fill="{color}"><title>{esc(full_label)}: {count:,} problems</title></rect>'
+            bar_h = plot_h * count / axis_max
+            y = top + plot_h - bar_h
+            parts.append(
+                rounded_top_bar(
+                    center - bar_w / 2, y, bar_w, bar_h, 4, color,
+                    f"{full_label}: {count:,} problems",
+                )
+            )
+            parts.append(
                 f'<text x="{center:.1f}" y="{y - 6:.1f}" text-anchor="middle" '
-                f'font-size="10" fill="#374151">{count:,}</text>'
+                f'font-size="11" fill="#374151">{count:,}</text>'
+            )
+        tx, ty = center, top + plot_h + 18
+        parts.append(
+            f'<text x="{tx:.1f}" y="{ty:.1f}" transform="rotate(-45 {tx:.1f} {ty:.1f})" '
+            f'text-anchor="end" font-size="10" fill="#6b7280">{esc(label)}</text>'
+        )
+
+    parts.append(
+        f'<line x1="{left}" y1="{top + plot_h}" x2="{left + plot_w}" '
+        f'y2="{top + plot_h}" stroke="#d1d5db"/>'
+        f'<text x="{left + plot_w / 2:.1f}" y="{height - 14}" text-anchor="middle" '
+        f'font-size="12" fill="#6b7280">{esc(x_label)}</text>'
+        f'<text x="20" y="{top + plot_h / 2:.1f}" '
+        f'transform="rotate(-90 20 {top + plot_h / 2:.1f})" text-anchor="middle" '
+        f'font-size="12" fill="#6b7280">Solved</text>'
+    )
+    parts.append("</svg>")
+    (ASSETS / filename).write_text("".join(parts), encoding="utf-8")
+
+
+def write_pie_svg(title, items, filename):
+    """Pie chart for the top tags, with a five-column legend below."""
+    width, height = 900, 400
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 {width} {height}" '
+        f'role="img" aria-label="{esc(title)}">',
+        f'<rect x="1" y="1" width="{width - 2}" height="{height - 2}" rx="14" '
+        f'fill="#fff" stroke="#e5e7eb"/>',
+        f'<text x="28" y="38" font-family="Arial,sans-serif" font-size="20" '
+        f'font-weight="700" fill="#111827">{esc(title)}</text>',
+    ]
+    total = sum(count for _, count in items)
+    if not items or total <= 0:
+        parts.append(
+            f'<circle cx="{width / 2:.1f}" cy="185" r="85" fill="#f1f5f9"/>'
+            f'<text x="{width / 2:.1f}" y="190" text-anchor="middle" '
+            f'font-size="13" fill="#9ca3af">No tag data</text></svg>'
+        )
+        (ASSETS / filename).write_text("".join(parts), encoding="utf-8")
+        return
+
+    cx, cy, radius = 450, 190, 100
+    start = -90.0
+    for index, (label, count) in enumerate(items):
+        color = PIE_COLORS[index % len(PIE_COLORS)]
+        angle = 360.0 * count / total
+        percent = 100.0 * count / total
+        if len(items) == 1:
+            parts.append(
+                f'<circle cx="{cx}" cy="{cy}" r="{radius}" fill="{color}">'
+                f'<title>{esc(label)}: {count:,} (100%)</title></circle>'
             )
         else:
-            bars.append(
-                f'<text x="{center:.1f}" y="{top + plot_h - 6:.1f}" text-anchor="middle" '
-                f'font-size="10" fill="#9ca3af">0</text>'
+            a1 = math.radians(start)
+            a2 = math.radians(start + angle)
+            x1 = cx + radius * math.cos(a1)
+            y1 = cy + radius * math.sin(a1)
+            x2 = cx + radius * math.cos(a2)
+            y2 = cy + radius * math.sin(a2)
+            large = 1 if angle > 180 else 0
+            path = (
+                f"M {cx} {cy} L {x1:.1f} {y1:.1f} "
+                f"A {radius} {radius} 0 {large} 1 {x2:.1f} {y2:.1f} Z"
             )
-        bars.append(
-            f'<text x="{center:.1f}" y="{top + plot_h + 18:.1f}" text-anchor="middle" '
-            f'font-size="10" fill="#6b7280">{esc(axis_label)}</text>'
-        )
-
-    empty = ""
-    if maximum == 0:
-        empty = (
-            f'<text x="{width / 2:.1f}" y="{top + plot_h / 2:.1f}" text-anchor="middle" '
-            f'font-size="13" fill="#9ca3af">No solved problems yet</text>'
-        )
-    svg = (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 {width} {height}" '
-        f'role="img" aria-label="{esc(title)}">'
-        f'<rect width="{width}" height="{height}" rx="12" fill="#fff"/>'
-        f'<text x="{left}" y="28" font-family="Arial,sans-serif" font-size="18" '
-        f'font-weight="700" fill="#111827">{esc(title)}</text>'
-        f'<text x="{left}" y="48" font-family="Arial,sans-serif" font-size="11" '
-        f'fill="#6b7280">{esc(subtitle)}</text>'
-        + "".join(grid) +
-        f'<line x1="{left}" y1="{top + plot_h}" x2="{width - right}" y2="{top + plot_h}" '
-        f'stroke="#d1d5db"/>'
-        + "".join(bars) + empty + "</svg>"
-    )
-    (ASSETS / filename).write_text(svg, encoding="utf-8")
-
-
-def write_tags_svg(title, counts, filename, color, subtitle=""):
-    """Compact horizontal category chart, sized for two side-by-side panels."""
-    rows = list(CATEGORIES) + ["Unclassified"]
-    width = 440
-    left, top, row_h, bottom = 14, 62, 27, 16
-    height = top + len(rows) * row_h + bottom
-    bar_x, bar_max = 142, 252
-    maximum = max((counts.get(row, 0) for row in rows), default=0)
-
-    bars = []
-    for i, category in enumerate(rows):
-        y = top + i * row_h
-        value = counts.get(category, 0)
-        fill = "#9ca3af" if category == "Unclassified" else color
-        bar_w = max(2.0, bar_max * value / maximum) if value and maximum else 0
-        bars.append(
-            f'<text x="{left}" y="{y + 13}" font-family="Arial,sans-serif" '
-            f'font-size="11.5" fill="#374151">{esc(category)}</text>'
-            f'<rect x="{bar_x}" y="{y + 3}" width="{bar_max}" height="14" rx="4" fill="#f1f5f9"/>'
-        )
-        if value:
-            bars.append(
-                f'<rect x="{bar_x}" y="{y + 3}" width="{bar_w:.1f}" height="14" rx="4" '
-                f'fill="{fill}"><title>{esc(category)}: {value:,} problems</title></rect>'
+            parts.append(
+                f'<path d="{path}" fill="{color}" stroke="#fff" stroke-width="2">'
+                f'<title>{esc(label)}: {count:,} ({percent:.0f}%)</title></path>'
             )
-        bars.append(
-            f'<text x="{width - left}" y="{y + 14}" text-anchor="end" '
-            f'font-size="11" fill="#374151">{value:,}</text>'
-        )
+            if percent >= 2.5:
+                mid = math.radians(start + angle / 2)
+                lx = cx + (radius + 22) * math.cos(mid)
+                ly = cy + (radius + 22) * math.sin(mid)
+                if math.cos(mid) > 0.2:
+                    anchor = "start"
+                elif math.cos(mid) < -0.2:
+                    anchor = "end"
+                else:
+                    anchor = "middle"
+                parts.append(
+                    f'<text x="{lx:.1f}" y="{ly + 4:.1f}" text-anchor="{anchor}" '
+                    f'font-size="11" font-weight="700" fill="#374151">{percent:.0f}%</text>'
+                )
+        start += angle
 
-    svg = (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 {width} {height}" '
-        f'role="img" aria-label="{esc(title)}">'
-        f'<rect width="{width}" height="{height}" rx="12" fill="#fff"/>'
-        f'<text x="{left}" y="26" font-family="Arial,sans-serif" font-size="15" '
-        f'font-weight="700" fill="#111827">{esc(title)}</text>'
-        f'<text x="{left}" y="45" font-family="Arial,sans-serif" font-size="10.5" '
-        f'fill="#6b7280">{esc(subtitle)}</text>'
-        + "".join(bars) + "</svg>"
-    )
-    (ASSETS / filename).write_text(svg, encoding="utf-8")
+    columns = 5
+    cell_w = (width - 56) / columns
+    legend_y = cy + radius + 45
+    for index, (label, _) in enumerate(items):
+        column, row = index % columns, index // columns
+        x = 28 + column * cell_w
+        y = legend_y + row * 25
+        color = PIE_COLORS[index % len(PIE_COLORS)]
+        parts.append(
+            f'<circle cx="{x + 5:.1f}" cy="{y - 4}" r="5" fill="{color}"/>'
+            f'<text x="{x + 16:.1f}" y="{y}" font-family="Arial,sans-serif" '
+            f'font-size="11" fill="#374151">{esc(label)}</text>'
+        )
+    parts.append("</svg>")
+    (ASSETS / filename).write_text("".join(parts), encoding="utf-8")
 
 
 def build_cf_solved(submissions):
@@ -627,20 +840,54 @@ def build_ac_solved(submissions):
     return solved
 
 
-def category_counts(tag_lists, mapping):
+def tag_distribution(tag_lists, top_n=8):
+    """Count tags once per problem and group everything after the top N as Other."""
     counts = Counter()
-    classified = total = 0
     for tags in tag_lists:
-        total += 1
-        categories = set()
-        for tag in tags:
-            categories.update(mapping.get(str(tag).strip().lower(), ()))
-        if categories:
-            classified += 1
-        for category in categories:
-            counts[category] += 1
-    counts["Unclassified"] = total - classified
-    return counts, classified, total
+        counts.update({str(tag).strip() for tag in tags if str(tag).strip()})
+    total = sum(counts.values())
+    top = counts.most_common(top_n)
+    other = total - sum(count for _, count in top)
+    items = [(name, count) for name, count in top]
+    if other:
+        items.append(("Other", other))
+    return items, total
+
+
+def histogram_entries(counter, step, start_min):
+    """Build ordered histogram buckets between the lowest and highest used bucket."""
+    used = [bucket for bucket, count in counter.items() if count > 0]
+    if used:
+        start = max(start_min, min(used))
+        end = max(used)
+    else:
+        start = end = start_min
+    return [
+        (str(bucket), counter.get(bucket, 0), f"{bucket}–{bucket + step - 1}")
+        for bucket in range(start, end + step, step)
+    ]
+
+
+def atcoder_rating_name(value):
+    if not isinstance(value, (int, float)):
+        return "Unrated"
+    if value < 400:
+        return "Gray"
+    if value < 800:
+        return "Brown"
+    if value < 1200:
+        return "Green"
+    if value < 1600:
+        return "Cyan"
+    if value < 2000:
+        return "Blue"
+    if value < 2400:
+        return "Yellow"
+    if value < 2800:
+        return "Orange"
+    if value < 3200:
+        return "Red"
+    return "Gold"
 
 
 def generate(cf, ac):
@@ -665,58 +912,35 @@ def generate(cf, ac):
         for pid, record in ac_solved.items()
     ]
 
-    cf_bins = Counter()
+    cf_hist = Counter()
+    cf_unrated = 0
     for record in cf_solved.values():
         rating_value = record["problem"].get("rating")
         if isinstance(rating_value, (int, float)):
-            if rating_value >= 3600:
-                bucket = 3600
-            elif rating_value < 800:
-                bucket = 800
-            else:
-                bucket = int(rating_value) // 200 * 200
+            bucket = min(3600, max(800, int(rating_value))) // 100 * 100
+            cf_hist[bucket] += 1
         else:
-            bucket = None
-        cf_bins[bucket] += 1
+            cf_unrated += 1
+    cf_entries = histogram_entries(cf_hist, 100, 800)
 
-    cf_entries = [
-        (str(bucket), cf_bins.get(bucket, 0), f"{bucket}–{bucket + 199}")
-        for bucket in range(800, 3600, 200)
-    ]
-    cf_entries.append(("3600+", cf_bins.get(3600, 0), "3600+"))
-    cf_entries.append(("Unrated", cf_bins.get(None, 0), "Unrated"))
-
-    ac_bins = Counter()
+    ac_hist = Counter()
+    ac_unrated = 0
     for pid in ac_solved:
         model = models.get(pid, {}) if isinstance(models, dict) else {}
         difficulty = model.get("difficulty") if isinstance(model, dict) else None
         if isinstance(difficulty, (int, float)):
-            difficulty = int(difficulty)
-            if difficulty < 0:
-                bucket = 0
-            elif difficulty >= 3600:
-                bucket = 3600
-            else:
-                bucket = difficulty // 400 * 400
+            bucket = min(3600, max(0, int(difficulty))) // 200 * 200
+            ac_hist[bucket] += 1
         else:
-            bucket = None
-        ac_bins[bucket] += 1
+            ac_unrated += 1
+    ac_entries = histogram_entries(ac_hist, 200, 0)
 
-    ac_entries = [
-        (str(bucket), ac_bins.get(bucket, 0), f"{bucket}–{bucket + 399}")
-        for bucket in range(0, 3600, 400)
-    ]
-    ac_entries.append(("3600+", ac_bins.get(3600, 0), "3600+"))
-    ac_entries.append(("Unrated", ac_bins.get(None, 0), "Unrated"))
-
-    cf_counts, cf_classified, _ = category_counts(
-        [record["problem"].get("tags", []) for record in cf_solved.values()],
-        CF_TAG_CATEGORY,
+    cf_tag_items, cf_tag_total = tag_distribution(
+        [record["problem"].get("tags", []) for record in cf_solved.values()]
     )
     ac_tag_map = load_atcoder_tags()
-    ac_counts, ac_classified, _ = category_counts(
-        [ac_tag_map.get(pid.lower(), []) for pid in ac_solved],
-        AC_TAG_CATEGORY,
+    ac_tag_items, ac_tag_total = tag_distribution(
+        [ac_tag_map.get(pid.lower(), []) for pid in ac_solved]
     )
 
     cf_points = []
@@ -732,9 +956,60 @@ def generate(cf, ac):
         if isinstance(item, dict) and (point := ac_rating_point(item)) is not None
     ]
 
+    cf_ranks, cf_contest_times = [], []
+    for item in cf_history:
+        if not isinstance(item, dict):
+            continue
+        try:
+            cf_contest_times.append(int(item["ratingUpdateTimeSeconds"]))
+        except (KeyError, TypeError, ValueError):
+            pass
+        try:
+            cf_ranks.append(int(item["rank"]))
+        except (KeyError, TypeError, ValueError):
+            pass
+    cf_best_rank = min(cf_ranks) if cf_ranks else None
+    cf_worst_rank = max(cf_ranks) if cf_ranks else None
+    cf_first_date = (
+        datetime.fromtimestamp(min(cf_contest_times), timezone.utc).strftime("%Y-%m-%d")
+        if cf_contest_times else "—"
+    )
+    cf_last_date = (
+        datetime.fromtimestamp(max(cf_contest_times), timezone.utc).strftime("%Y-%m-%d")
+        if cf_contest_times else "—"
+    )
+    cf_contests = len(cf_history)
+
+    ac_places, ac_contest_times = [], []
+    for item in ac_history:
+        if not isinstance(item, dict):
+            continue
+        point = ac_rating_point(item)
+        if point:
+            ac_contest_times.append(point[0])
+        try:
+            ac_places.append(int(item["Place"]))
+        except (KeyError, TypeError, ValueError):
+            pass
+    ac_best_rank = min(ac_places) if ac_places else None
+    ac_worst_rank = max(ac_places) if ac_places else None
+    ac_first_date = (
+        datetime.fromtimestamp(min(ac_contest_times), timezone.utc).strftime("%Y-%m-%d")
+        if ac_contest_times else "—"
+    )
+    ac_last_date = (
+        datetime.fromtimestamp(max(ac_contest_times), timezone.utc).strftime("%Y-%m-%d")
+        if ac_contest_times else "—"
+    )
+    ac_contests = len(ac_history)
+
     cf_current, cf_peak = info.get("rating"), info.get("maxRating")
     ac_current = ac_points[-1][1] if ac_points else None
     ac_peak = max((point[1] for point in ac_points), default=None)
+    cf_badge = str(info.get("rank") or "Unrated").title()
+    cf_rank_value = str(info.get("maxRank") or "—")
+    ac_badge = atcoder_rating_name(ac_current)
+    ac_rank_value = str(ac_best_rank) if ac_best_rank is not None else "—"
     now = datetime.now(timezone.utc)
     updated = now.strftime("%Y-%m-%d %H:%M UTC")
     asset_version = now.strftime("%Y%m%d%H%M")
@@ -744,10 +1019,13 @@ def generate(cf, ac):
         return f"assets/{name}?v={asset_version}"
 
     def rating(value):
-        return f"{int(value):,}" if isinstance(value, (int, float)) else "Unrated"
+        return str(int(value)) if isinstance(value, (int, float)) else "Unrated"
 
     def number(value):
         return f"{int(value):,}" if isinstance(value, (int, float)) else "—"
+
+    def rank_text(value):
+        return str(value) if value is not None else "—"
 
     recent = []
     for key, record in cf_solved.items():
@@ -780,62 +1058,37 @@ def generate(cf, ac):
         "<sub>Each platform is de-duplicated separately. A problem solved on both "
         "platforms is counted once on each platform.</sub>",
         "",
-        "## Codeforces Statistics",
+        "## Codeforces",
         "",
-        f"**Handle:** [`{CF}`](https://codeforces.com/profile/{CF}) · "
-        f"**Rank:** {md(info.get('rank') or 'Unranked')}",
+        f"**Handle:** [`{CF}`](https://codeforces.com/profile/{CF})",
         "",
-        "| Current rating | Peak rating | Solved problems |",
-        "| ---: | ---: | ---: |",
-        f"| **{rating(cf_current)}** | **{rating(cf_peak)}** | **{number(len(cf_solved))}** |",
+        f"![Codeforces profile]({asset('codeforces-profile.svg')})",
         "",
-        "### Rating History",
+        f"![Codeforces contest stats]({asset('codeforces-contests.svg')})",
         "",
-        f"![Codeforces rating history]({asset('codeforces-rating.svg')})",
+        f"![Codeforces rating changes]({asset('codeforces-rating.svg')})",
         "",
-        "### Problem Solving Heatmap",
+        f"![Codeforces problems solved by rating]({asset('codeforces-difficulty.svg')})",
+        "",
+        f"![Codeforces tags distribution]({asset('codeforces-tags.svg')})",
         "",
         f"![Codeforces problem solving heatmap]({asset('codeforces-heatmap.svg')})",
         "",
-        "### Problem Rating Distribution",
-        "",
-        f"![Codeforces problem rating distribution]({asset('codeforces-difficulty.svg')})",
-        "",
-        "## AtCoder Statistics",
+        "## AtCoder",
         "",
         f"**Handle:** [`{AC}`](https://atcoder.jp/users/{AC})",
         "",
-        "| Current rating | Peak rating | Solved problems |",
-        "| ---: | ---: | ---: |",
-        f"| **{rating(ac_current)}** | **{rating(ac_peak)}** | **{number(len(ac_solved))}** |",
+        f"![AtCoder profile]({asset('atcoder-profile.svg')})",
         "",
-        "### Rating History",
+        f"![AtCoder contest stats]({asset('atcoder-contests.svg')})",
         "",
-        f"![AtCoder rating history]({asset('atcoder-rating.svg')})",
+        f"![AtCoder rating changes]({asset('atcoder-rating.svg')})",
         "",
-        "### Problem Solving Heatmap",
+        f"![AtCoder problems solved by difficulty]({asset('atcoder-difficulty.svg')})",
+        "",
+        f"![AtCoder tags distribution]({asset('atcoder-tags.svg')})",
         "",
         f"![AtCoder problem solving heatmap]({asset('atcoder-heatmap.svg')})",
-        "",
-        "### Problem Difficulty Distribution",
-        "",
-        f"![AtCoder problem difficulty distribution]({asset('atcoder-difficulty.svg')})",
-        "",
-        "## Algorithm Categories",
-        "",
-        f"<sub>Codeforces: {cf_classified:,} of {len(cf_solved):,} solved problems "
-        "mapped from official problem tags. "
-        f"AtCoder: {ac_classified:,} of {len(ac_solved):,} solved problems covered by "
-        "the optional tag mapping; unmapped problems are counted as Unclassified.</sub>",
-        "",
-        "<sub>A problem can belong to more than one category, so category counts do not "
-        "add up to the solved total. `Unclassified` contains solved problems without a "
-        "mapped category.</sub>",
-        "",
-        "| Codeforces | AtCoder |",
-        "| --- | --- |",
-        f"| ![Codeforces algorithm categories]({asset('codeforces-tags.svg')}) | "
-        f"![AtCoder algorithm categories]({asset('atcoder-tags.svg')}) |",
         "",
         "## Recent Solved Problems",
         "",
@@ -849,52 +1102,87 @@ def generate(cf, ac):
         lines.append("| — | No accepted submissions yet | — |")
     lines += [
         "",
-        "<sub>Heatmaps cover the last 52 weeks in UTC. Hover a cell to see the date, "
-        "number of problems, and problem names.</sub>",
+        f"<sub>Rating histograms count rated problems only: {cf_unrated:,} Codeforces "
+        f"and {ac_unrated:,} AtCoder solved problems have no rating or difficulty "
+        "estimate and are excluded. Tags Distribution groups the top 8 tags and puts "
+        "the rest into Other; a problem may contribute to more than one tag. AtCoder "
+        "tags come from the optional mapping; untagged problems do not contribute to "
+        "the pie. Heatmaps cover the last 52 weeks in UTC.</sub>",
     ]
 
-    write_rating_svg("Codeforces · Rating History", cf_points, "codeforces-rating.svg", "#1f6feb")
-    write_rating_svg("AtCoder · Rating History", ac_points, "atcoder-rating.svg", "#0f9d78")
+    write_profile_svg(
+        "Codeforces", CF, cf_badge, rating(cf_current), rating(cf_peak),
+        "Max Rank", cf_rank_value, "#2563eb", "codeforces-profile.svg",
+    )
+    write_contest_stats_svg(
+        "Contest Stats",
+        [
+            ("trophy", "#f59e0b", number(cf_contests), "Contests"),
+            ("up", "#10b981", rank_text(cf_best_rank), "Best Rank"),
+            ("down", "#ef4444", rank_text(cf_worst_rank), "Worst Rank"),
+            ("calendar", "#8b5cf6", cf_first_date, "First Contest"),
+            ("calendar", "#ec4899", cf_last_date, "Last Contest"),
+            ("trophy", "#10b981", number(len(cf_solved)), "Total Solved"),
+        ],
+        "codeforces-contests.svg",
+    )
+    write_rating_svg(
+        "Rating Changes Over Time", cf_points, "codeforces-rating.svg",
+        "#2563eb", CF_RATING_THRESHOLDS,
+    )
     write_heatmap_svg(
         "Codeforces · Problem Solving Heatmap", cf_activity,
         "codeforces-heatmap.svg", CF_HEATMAP_COLORS,
+    )
+    write_histogram_svg(
+        "Problems Solved by Rating", cf_entries, "codeforces-difficulty.svg",
+        "#2563eb", "Problem Rating",
+    )
+    write_pie_svg("Tags Distribution", cf_tag_items, "codeforces-tags.svg")
+
+    write_profile_svg(
+        "AtCoder", AC, ac_badge, rating(ac_current), rating(ac_peak),
+        "Best Rank", ac_rank_value, "#10b981", "atcoder-profile.svg",
+    )
+    write_contest_stats_svg(
+        "Contest Stats",
+        [
+            ("trophy", "#f59e0b", number(ac_contests), "Contests"),
+            ("up", "#10b981", rank_text(ac_best_rank), "Best Rank"),
+            ("down", "#ef4444", rank_text(ac_worst_rank), "Worst Rank"),
+            ("calendar", "#8b5cf6", ac_first_date, "First Contest"),
+            ("calendar", "#ec4899", ac_last_date, "Last Contest"),
+            ("trophy", "#10b981", number(len(ac_solved)), "Total Solved"),
+        ],
+        "atcoder-contests.svg",
+    )
+    write_rating_svg(
+        "Rating Changes Over Time", ac_points, "atcoder-rating.svg",
+        "#10b981", AC_RATING_THRESHOLDS,
     )
     write_heatmap_svg(
         "AtCoder · Problem Solving Heatmap", ac_activity,
         "atcoder-heatmap.svg", AC_HEATMAP_COLORS,
     )
     write_histogram_svg(
-        "Codeforces · Problem Rating Distribution", cf_entries,
-        "codeforces-difficulty.svg", "#1f6feb",
-        "Official Codeforces problem rating · 200-point buckets",
+        "Problems Solved by Difficulty", ac_entries, "atcoder-difficulty.svg",
+        "#10b981", "Estimated Difficulty",
     )
-    write_histogram_svg(
-        "AtCoder · Problem Difficulty Distribution", ac_entries,
-        "atcoder-difficulty.svg", "#0f9d78",
-        "AtCoder Problems estimated difficulty · 400-point buckets",
-    )
-    write_tags_svg(
-        "Codeforces · Algorithm Categories", cf_counts,
-        "codeforces-tags.svg", "#8250df",
-        f"Official problem tags · {cf_classified:,} classified",
-    )
-    write_tags_svg(
-        "AtCoder · Algorithm Categories", ac_counts,
-        "atcoder-tags.svg", "#0f9d78",
-        f"Optional tag mapping · {ac_classified:,} classified",
-    )
+    write_pie_svg("Tags Distribution", ac_tag_items, "atcoder-tags.svg")
 
     return "\n".join(lines), {
         "generated_at_utc": updated,
         "codeforces_solved": len(cf_solved),
         "atcoder_solved": len(ac_solved),
         "total_solved": len(cf_solved) + len(ac_solved),
+        "codeforces_contests": cf_contests,
+        "atcoder_contests": ac_contests,
         "codeforces_rating": cf_current,
         "codeforces_peak_rating": cf_peak,
         "atcoder_rating": ac_current,
         "atcoder_peak_rating": ac_peak,
-        "codeforces_tags_classified": cf_classified,
-        "atcoder_tags_classified": ac_classified,
+        "codeforces_tag_occurrences": cf_tag_total,
+        "atcoder_tag_occurrences": ac_tag_total,
     }
 
 

@@ -9,7 +9,7 @@ I mainly solve algorithmic problems using C++.
 - 📚 Technical blog: [Technical Knowledge Hub](https://hugohu31.github.io/)
 
 <!-- CP-STATS:START -->
-**Last updated:** 2026-12-06 14:46 UTC
+**Last updated:** 2026-12-06 15:04 UTC
 
 ## Overall Statistics
 
@@ -19,55 +19,37 @@ I mainly solve algorithmic problems using C++.
 
 <sub>Each platform is de-duplicated separately. A problem solved on both platforms is counted once on each platform.</sub>
 
-## Codeforces Statistics
+## Codeforces
 
-**Handle:** [`Serpent_01`](https://codeforces.com/profile/Serpent_01) · **Rank:** expert
+**Handle:** [`Serpent_01`](https://codeforces.com/profile/Serpent_01)
 
-| Current rating | Peak rating | Solved problems |
-| ---: | ---: | ---: |
-| **1,688** | **1,834** | **419** |
+![Codeforces profile](assets/codeforces-profile.svg?v=202612061504)
 
-### Rating History
+![Codeforces contest stats](assets/codeforces-contests.svg?v=202612061504)
 
-![Codeforces rating history](assets/codeforces-rating.svg?v=202612061446)
+![Codeforces rating changes](assets/codeforces-rating.svg?v=202612061504)
 
-### Problem Solving Heatmap
+![Codeforces problems solved by rating](assets/codeforces-difficulty.svg?v=202612061504)
 
-![Codeforces problem solving heatmap](assets/codeforces-heatmap.svg?v=202612061446)
+![Codeforces tags distribution](assets/codeforces-tags.svg?v=202612061504)
 
-### Problem Rating Distribution
+![Codeforces problem solving heatmap](assets/codeforces-heatmap.svg?v=202612061504)
 
-![Codeforces problem rating distribution](assets/codeforces-difficulty.svg?v=202612061446)
-
-## AtCoder Statistics
+## AtCoder
 
 **Handle:** [`Basking`](https://atcoder.jp/users/Basking)
 
-| Current rating | Peak rating | Solved problems |
-| ---: | ---: | ---: |
-| **795** | **795** | **5** |
+![AtCoder profile](assets/atcoder-profile.svg?v=202612061504)
 
-### Rating History
+![AtCoder contest stats](assets/atcoder-contests.svg?v=202612061504)
 
-![AtCoder rating history](assets/atcoder-rating.svg?v=202612061446)
+![AtCoder rating changes](assets/atcoder-rating.svg?v=202612061504)
 
-### Problem Solving Heatmap
+![AtCoder problems solved by difficulty](assets/atcoder-difficulty.svg?v=202612061504)
 
-![AtCoder problem solving heatmap](assets/atcoder-heatmap.svg?v=202612061446)
+![AtCoder tags distribution](assets/atcoder-tags.svg?v=202612061504)
 
-### Problem Difficulty Distribution
-
-![AtCoder problem difficulty distribution](assets/atcoder-difficulty.svg?v=202612061446)
-
-## Algorithm Categories
-
-<sub>Codeforces: 379 of 419 solved problems mapped from official problem tags. AtCoder: 5 of 5 solved problems covered by the optional tag mapping; unmapped problems are counted as Unclassified.</sub>
-
-<sub>A problem can belong to more than one category, so category counts do not add up to the solved total. `Unclassified` contains solved problems without a mapped category.</sub>
-
-| Codeforces | AtCoder |
-| --- | --- |
-| ![Codeforces algorithm categories](assets/codeforces-tags.svg?v=202612061446) | ![AtCoder algorithm categories](assets/atcoder-tags.svg?v=202612061446) |
+![AtCoder problem solving heatmap](assets/atcoder-heatmap.svg?v=202612061504)
 
 ## Recent Solved Problems
 
@@ -84,7 +66,7 @@ I mainly solve algorithmic problems using C++.
 | Codeforces | [Cost of a Bracket Sequence](https://codeforces.com/contest/2233/problem/C) | 1400 |
 | Codeforces | [Goods on the Shelf](https://codeforces.com/contest/2233/problem/D) | 1900 |
 
-<sub>Heatmaps cover the last 52 weeks in UTC. Hover a cell to see the date, number of problems, and problem names.</sub>
+<sub>Rating histograms count rated problems only: 20 Codeforces and 0 AtCoder solved problems have no rating or difficulty estimate and are excluded. Tags Distribution groups the top 8 tags and puts the rest into Other; a problem may contribute to more than one tag. AtCoder tags come from the optional mapping; untagged problems do not contribute to the pie. Heatmaps cover the last 52 weeks in UTC.</sub>
 <!-- CP-STATS:END -->
 
 ---
