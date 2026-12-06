@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
-"""Update the GitHub Profile README with public Codeforces and AtCoder statistics.
+"""Update the GitHub Profile README with public Codeforces statistics.
 
-The profile is split into two independent platform panels. No contest history is
-rendered; the generated content is therefore stable and focused on practice data:
+The generated profile is Codeforces-only and image-first:
 
-* Codeforces: rating history, problem-solving heatmap, rating histogram, tags.
-* AtCoder: rating history, problem-solving heatmap, difficulty histogram, tags.
+* profile card with the real Codeforces avatar, rating and rank
+* contest statistics cards
+* rating changes over time
+* problems solved by rating
+* tags distribution
+* 52-week activity heatmap
 
-AtCoder does not publish algorithm tags. This script supports an optional
-problem -> tag mapping (``data/atcoder_tags.json`` or ``ATCODER_TAGS_URL``) and
-counts every unmapped problem as ``Unclassified`` instead of guessing tags.
+No Markdown statistics table is generated.
 """
+import base64
 import json
 import math
 import os
@@ -19,24 +21,20 @@ import time
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from urllib.parse import quote
 
 import requests
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA, ASSETS = ROOT / "data", ROOT / "assets"
 CF = os.getenv("CODEFORCES_HANDLE", "Serpent_01")
-AC = os.getenv("ATCODER_HANDLE", "Basking")
-ATCODER_TAGS_URL = os.getenv("ATCODER_TAGS_URL", "").strip()
 SESSION = requests.Session()
-SESSION.headers.update({"User-Agent": "hugohu31-cp-profile/2.0", "Accept": "application/json"})
+SESSION.headers.update({"User-Agent": "hugohu31-cp-profile/3.0", "Accept": "application/json"})
 TIMEOUT = 40
 _last_cf = 0.0
 
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
           "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
-# Palette used by the tag-distribution pie chart and its legend.
 PIE_COLORS = [
     "#2563eb",  # blue
     "#f59e0b",  # orange
@@ -49,13 +47,9 @@ PIE_COLORS = [
     "#64748b",  # gray (Other)
 ]
 
-# Rating boundaries drawn as dashed reference lines.
 CF_RATING_THRESHOLDS = [1200, 1400, 1600, 1900, 2100, 2300, 2400, 2600, 3000]
-AC_RATING_THRESHOLDS = [400, 800, 1200, 1600, 2000, 2400, 2800, 3200]
 RATING_LINE_COLORS = ["#16a34a", "#0d9488", "#2563eb", "#7c3aed", "#db2777", "#f59e0b"]
-
 CF_HEATMAP_COLORS = ["#ebedf0", "#c7dcff", "#8bb8ff", "#3d84f5", "#1249c4"]
-AC_HEATMAP_COLORS = ["#ebedf0", "#c3e8da", "#82d2b5", "#2fa87a", "#0f6b4a"]
 
 
 def load(path, default):
@@ -120,96 +114,51 @@ def fetch_cf():
     return info, rating, submissions
 
 
-def fetch_ac():
-    print("Fetching AtCoder:", AC)
-    cached = load(DATA / "atcoder_submissions.json", [])
-    previous = max((int(x.get("epoch_second", 0)) for x in cached if isinstance(x, dict)), default=0)
-    cursor, fresh = max(0, previous - 86400), []
-    while True:
-        page = get_json(
-            "https://kenkoooo.com/atcoder/atcoder-api/v3/user/submissions",
-            {"user": AC, "from_second": cursor},
-        )
-        if not isinstance(page, list):
-            raise RuntimeError("Unexpected AtCoder submissions response")
-        page = [x for x in page if isinstance(x, dict)]
-        fresh.extend(page)
-        if len(page) < 500:
-            break
-        next_cursor = max(int(x.get("epoch_second", cursor)) for x in page) + 1
-        if next_cursor <= cursor:
-            raise RuntimeError("AtCoder submissions pagination did not advance")
-        cursor = next_cursor
-        time.sleep(1.1)
-    merged = {x["id"]: x for x in cached + fresh if isinstance(x, dict) and isinstance(x.get("id"), int)}
-    submissions = sorted(merged.values(), key=lambda x: (x.get("epoch_second", 0), x["id"]))
-    history = get_json("https://atcoder.jp/users/" + quote(AC, safe="") + "/history/json")
-    models = get_json("https://kenkoooo.com/atcoder/resources/problem-models.json")
-    problems = get_json("https://kenkoooo.com/atcoder/resources/problems.json")
-    if not isinstance(history, list) or not isinstance(models, dict) or not isinstance(problems, list):
-        raise RuntimeError("Unexpected AtCoder rating/difficulty/problem response")
-    save(DATA / "atcoder_submissions.json", submissions)
-    save(DATA / "atcoder_rating.json", history)
-    save(DATA / "atcoder_problem_models.json", models)
-    save(DATA / "atcoder_problems.json", problems)
-    return history, submissions, models, problems
+def fetch_avatar(info):
+    """Download the Codeforces avatar and return a data URI for the SVG.
 
-
-def load_atcoder_tags():
-    """Load an optional AtCoder problem -> tags mapping.
-
-    A committed ``data/atcoder_tags.json`` is used when present. When
-    ``ATCODER_TAGS_URL`` is configured, the remote JSON replaces the cache and is
-    written back, so every platform keeps its own independent tag statistics.
+    Codeforces userpic URLs are also served from ``codeforces.com/userpic/...``;
+    the userpic host itself often returns 503 to automated requests.
     """
-    cached = load(DATA / "atcoder_tags.json", {})
-    if not isinstance(cached, dict):
-        cached = {}
-    if ATCODER_TAGS_URL:
-        try:
-            remote = get_json(ATCODER_TAGS_URL)
-            if isinstance(remote, dict):
-                cached = {str(k): v for k, v in remote.items()}
-                save(DATA / "atcoder_tags.json", cached)
-                print(f"Updated AtCoder tag mapping ({len(cached):,} problems).")
-        except Exception as exc:  # noqa: BLE001 - optional data must never break generation
-            print(f"Warning: could not update AtCoder tag mapping: {exc}", file=sys.stderr)
-    mapping = {}
-    for key, value in cached.items():
-        mapping[str(key).strip().lower()] = ac_tag_list(value)
-    return mapping
-
-
-def ac_tag_list(value):
-    if isinstance(value, list):
-        return [str(x).strip() for x in value if str(x).strip()]
-    if isinstance(value, str):
-        return [x for x in value.replace(",", " ").split() if x]
-    return []
-
-
-def cf_key(p):
-    if p.get("contestId") is not None and p.get("index"):
-        return f'{p["contestId"]}-{p["index"]}'
-    return f'{p.get("problemsetName", "unknown")}-{p.get("index", "unknown")}'
-
-
-def cf_url(p):
-    if p.get("contestId") is not None and p.get("index"):
-        return f'https://codeforces.com/contest/{p["contestId"]}/problem/{p["index"]}'
-    return "https://codeforces.com/problemset"
-
-
-def ac_url(pid):
-    return f"https://atcoder.jp/contests/{pid.split('_', 1)[0]}/tasks/{pid}"
-
-
-def ac_rating_point(item):
-    try:
-        date = datetime.fromisoformat(str(item["EndTime"]).replace("Z", "+00:00"))
-        return int(date.timestamp()), int(item["NewRating"])
-    except (KeyError, TypeError, ValueError):
+    url = info.get("avatar") or info.get("titlePhoto")
+    if not url:
         return None
+    if url.startswith("//"):
+        url = "https:" + url
+    if url.startswith("https://userpic.codeforces.org/"):
+        url = "https://codeforces.com/userpic/" + url[len("https://userpic.codeforces.org/"):]
+    try:
+        response = SESSION.get(
+            url,
+            timeout=TIMEOUT,
+            headers={
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                              "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+                "Accept": "image/*",
+            },
+        )
+        response.raise_for_status()
+        content_type = response.headers.get("Content-Type", "image/jpeg").split(";")[0].strip()
+        if not content_type.startswith("image/") or len(response.content) > 2_000_000:
+            raise ValueError("unexpected avatar response")
+        encoded = base64.b64encode(response.content).decode("ascii")
+        print(f"Fetched Codeforces avatar ({len(response.content):,} bytes).")
+        return f"data:{content_type};base64,{encoded}"
+    except Exception as exc:  # noqa: BLE001 - avatar is optional
+        print(f"Warning: could not fetch Codeforces avatar: {exc}", file=sys.stderr)
+        return None
+
+
+def cf_key(problem):
+    if problem.get("contestId") is not None and problem.get("index"):
+        return f'{problem["contestId"]}-{problem["index"]}'
+    return f'{problem.get("problemsetName", "unknown")}-{problem.get("index", "unknown")}'
+
+
+def cf_url(problem):
+    if problem.get("contestId") is not None and problem.get("index"):
+        return f'https://codeforces.com/contest/{problem["contestId"]}/problem/{problem["index"]}'
+    return "https://codeforces.com/problemset"
 
 
 def esc(value):
@@ -218,7 +167,8 @@ def esc(value):
 
 
 def md(value):
-    return str(value).replace("\\", "\\\\").replace("|", "\\|").replace("[", "\\[").replace("]", "\\]")
+    return (str(value).replace("\\", "\\\\").replace("|", "\\|")
+            .replace("[", "\\[").replace("]", "\\]"))
 
 
 def shorten(value, limit):
@@ -228,9 +178,9 @@ def shorten(value, limit):
 
 def icon_star(cx, cy, color):
     points = []
-    for i in range(10):
-        angle = -math.pi / 2 + i * math.pi / 5
-        radius = 8.0 if i % 2 == 0 else 3.6
+    for index in range(10):
+        angle = -math.pi / 2 + index * math.pi / 5
+        radius = 8.0 if index % 2 == 0 else 3.6
         points.append(f"{cx + radius * math.cos(angle):.1f},{cy + radius * math.sin(angle):.1f}")
     point_text = " ".join(points)
     return f'<polygon points="{point_text}" fill="{color}"/>'
@@ -301,11 +251,18 @@ def stat_line(y, icon, label, value, color):
 
 
 def write_profile_svg(platform, handle, badge, current, peak, rank_label, rank_value,
-                      color, filename):
+                      color, filename, avatar_data=None):
     w, h = 900, 190
     initial = (handle[:1] or "?").upper()
     badge_w = max(54.0, len(badge) * 7.5 + 20)
     badge_x = min(180 + len(handle) * 15.5 + 14, w - 24 - badge_w)
+    avatar = ""
+    if avatar_data:
+        avatar = (
+            f'<defs><clipPath id="avatar-clip"><circle cx="100" cy="95" r="50"/></clipPath></defs>'
+            f'<image href="{avatar_data}" x="50" y="45" width="100" height="100" '
+            f'preserveAspectRatio="xMidYMid slice" clip-path="url(#avatar-clip)"/>'
+        )
     svg = (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 {w} {h}" '
         f'role="img" aria-label="{esc(platform)} profile">'
@@ -314,10 +271,11 @@ def write_profile_svg(platform, handle, badge, current, peak, rank_label, rank_v
         f'font-size="11" letter-spacing="1.5" fill="#9ca3af">{esc(platform.upper())}</text>'
         f'<circle cx="100" cy="95" r="60" fill="none" stroke="{color}" '
         f'stroke-opacity="0.15" stroke-width="8"/>'
-        f'<circle cx="100" cy="95" r="50" fill="{color}" fill-opacity="0.12" '
-        f'stroke="{color}" stroke-width="3"/>'
+        f'<circle cx="100" cy="95" r="50" fill="{color}" fill-opacity="0.12"/>'
         f'<text x="100" y="109" text-anchor="middle" font-family="Arial,sans-serif" '
         f'font-size="38" font-weight="700" fill="{color}">{esc(initial)}</text>'
+        + avatar +
+        f'<circle cx="100" cy="95" r="50" fill="none" stroke="{color}" stroke-width="3"/>'
         f'<text x="180" y="66" font-family="Arial,sans-serif" font-size="28" '
         f'font-weight="700" fill="#111827">{esc(handle)}</text>'
         f'<rect x="{badge_x:.1f}" y="44" width="{badge_w:.1f}" height="26" rx="13" fill="{color}"/>'
@@ -403,11 +361,11 @@ def write_rating_svg(title, points, filename, color, thresholds):
 
     visible = [threshold for threshold in thresholds if low <= threshold <= high]
     if len(visible) > 5:
-        indices = sorted({round(i * (len(visible) - 1) / 4) for i in range(5)})
+        indices = sorted({round(index * (len(visible) - 1) / 4) for index in range(5)})
         visible = [visible[index] for index in indices]
     if not visible:
         span = high - low
-        visible = sorted({int(low + span * i / 4) for i in range(1, 4)})
+        visible = sorted({int(low + span * index / 4) for index in range(1, 4)})
 
     def x_of(index):
         return left + index * plot_w / max(1, len(plotted) - 1)
@@ -501,18 +459,14 @@ def write_rating_svg(title, points, filename, color, thresholds):
 
 
 def write_heatmap_svg(title, activity, filename, colors, weeks=53):
-    """GitHub-style calendar heatmap for one platform.
-
-    ``activity`` is a list of ``(timestamp, problem name)`` pairs. Each problem
-    contributes to the UTC date on which it was first accepted.
-    """
+    """GitHub-style calendar heatmap. Each problem counts on its first AC date."""
     end = datetime.now(timezone.utc).date()
     start = end - timedelta(days=end.weekday()) - timedelta(weeks=weeks - 1)
     counts = Counter()
     names = defaultdict(list)
-    for ts, name in activity:
+    for timestamp, name in activity:
         try:
-            day = datetime.fromtimestamp(int(ts), timezone.utc).date()
+            day = datetime.fromtimestamp(int(timestamp), timezone.utc).date()
         except (TypeError, ValueError, OSError, OverflowError):
             continue
         if start <= day <= end:
@@ -591,9 +545,9 @@ def write_heatmap_svg(title, activity, filename, colors, weeks=53):
     legend = [
         f'<text x="{left}" y="{legend_y + 12}" font-size="10" fill="#6b7280">Less</text>'
     ]
-    for i, color in enumerate(colors):
+    for index, color in enumerate(colors):
         legend.append(
-            f'<rect x="{left + 34 + i * 18}" y="{legend_y}" width="14" height="14" '
+            f'<rect x="{left + 34 + index * 18}" y="{legend_y}" width="14" height="14" '
             f'rx="3" fill="{color}"/>'
         )
     legend.append(
@@ -633,7 +587,6 @@ def rounded_top_bar(x, y, width, height, radius, color, tip):
 
 
 def write_histogram_svg(title, entries, filename, color, x_label):
-    """Vertical histogram with rotated bucket labels and an axis title."""
     width, height = 900, 400
     left, right, top, bottom = 64, 28, 84, 84
     plot_w, plot_h = width - left - right, height - top - bottom
@@ -711,7 +664,6 @@ def write_histogram_svg(title, entries, filename, color, x_label):
 
 
 def write_pie_svg(title, items, filename):
-    """Pie chart for the top tags, with a five-column legend below."""
     width, height = 900, 400
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 {width} {height}" '
@@ -724,8 +676,8 @@ def write_pie_svg(title, items, filename):
     total = sum(count for _, count in items)
     if not items or total <= 0:
         parts.append(
-            f'<circle cx="{width / 2:.1f}" cy="185" r="85" fill="#f1f5f9"/>'
-            f'<text x="{width / 2:.1f}" y="190" text-anchor="middle" '
+            f'<circle cx="{width / 2:.1f}" cy="190" r="100" fill="#f1f5f9"/>'
+            f'<text x="{width / 2:.1f}" y="195" text-anchor="middle" '
             f'font-size="13" fill="#9ca3af">No tag data</text></svg>'
         )
         (ASSETS / filename).write_text("".join(parts), encoding="utf-8")
@@ -794,49 +746,28 @@ def write_pie_svg(title, items, filename):
 def build_cf_solved(submissions):
     """Return ``key -> {problem, first, last, submission}`` for unique ACs."""
     solved = {}
-    for sub in submissions:
-        if sub.get("verdict") != "OK":
+    for submission in submissions:
+        if submission.get("verdict") != "OK":
             continue
-        problem = sub.get("problem")
+        problem = submission.get("problem")
         if not isinstance(problem, dict):
             continue
         key = cf_key(problem)
         try:
-            ts = int(sub.get("creationTimeSeconds", 0))
+            timestamp = int(submission.get("creationTimeSeconds", 0))
         except (TypeError, ValueError):
-            ts = 0
+            timestamp = 0
         record = solved.get(key)
         if record is None:
-            solved[key] = {"problem": problem, "first": ts, "last": ts, "submission": sub}
+            solved[key] = {
+                "problem": problem, "first": timestamp, "last": timestamp,
+                "submission": submission,
+            }
         else:
-            record["first"] = min(record["first"], ts)
-            if ts >= record["last"]:
-                record["last"] = ts
-                record["submission"] = sub
-    return solved
-
-
-def build_ac_solved(submissions):
-    """Return ``problem_id -> {first, last, submission}`` for unique ACs."""
-    solved = {}
-    for sub in submissions:
-        if sub.get("result") != "AC":
-            continue
-        pid = str(sub.get("problem_id") or "")
-        if not pid:
-            continue
-        try:
-            ts = int(sub.get("epoch_second", 0))
-        except (TypeError, ValueError):
-            ts = 0
-        record = solved.get(pid)
-        if record is None:
-            solved[pid] = {"first": ts, "last": ts, "submission": sub}
-        else:
-            record["first"] = min(record["first"], ts)
-            if ts >= record["last"]:
-                record["last"] = ts
-                record["submission"] = sub
+            record["first"] = min(record["first"], timestamp)
+            if timestamp >= record["last"]:
+                record["last"] = timestamp
+                record["submission"] = submission
     return solved
 
 
@@ -869,48 +800,11 @@ def histogram_entries(counter, step, start_min):
     ]
 
 
-def atcoder_rating_name(value):
-    if not isinstance(value, (int, float)):
-        return "Unrated"
-    if value < 400:
-        return "Gray"
-    if value < 800:
-        return "Brown"
-    if value < 1200:
-        return "Green"
-    if value < 1600:
-        return "Cyan"
-    if value < 2000:
-        return "Blue"
-    if value < 2400:
-        return "Yellow"
-    if value < 2800:
-        return "Orange"
-    if value < 3200:
-        return "Red"
-    return "Gold"
-
-
-def generate(cf, ac):
-    info, cf_history, cf_subs = cf
-    ac_history, ac_subs, models, ac_problems = ac
-
-    ac_titles = {}
-    for problem in ac_problems:
-        if isinstance(problem, dict) and problem.get("id"):
-            pid = str(problem["id"])
-            ac_titles[pid] = str(problem.get("title") or pid)
-
-    cf_solved = build_cf_solved(cf_subs)
-    ac_solved = build_ac_solved(ac_subs)
-
+def generate(info, cf_history, cf_submissions):
+    cf_solved = build_cf_solved(cf_submissions)
     cf_activity = [
         (record["first"], str(record["problem"].get("name") or key))
         for key, record in cf_solved.items()
-    ]
-    ac_activity = [
-        (record["first"], ac_titles.get(pid, pid))
-        for pid, record in ac_solved.items()
     ]
 
     cf_hist = Counter()
@@ -923,25 +817,8 @@ def generate(cf, ac):
         else:
             cf_unrated += 1
     cf_entries = histogram_entries(cf_hist, 100, 800)
-
-    ac_hist = Counter()
-    ac_unrated = 0
-    for pid in ac_solved:
-        model = models.get(pid, {}) if isinstance(models, dict) else {}
-        difficulty = model.get("difficulty") if isinstance(model, dict) else None
-        if isinstance(difficulty, (int, float)):
-            bucket = min(3600, max(0, int(difficulty))) // 200 * 200
-            ac_hist[bucket] += 1
-        else:
-            ac_unrated += 1
-    ac_entries = histogram_entries(ac_hist, 200, 0)
-
     cf_tag_items, cf_tag_total = tag_distribution(
         [record["problem"].get("tags", []) for record in cf_solved.values()]
-    )
-    ac_tag_map = load_atcoder_tags()
-    ac_tag_items, ac_tag_total = tag_distribution(
-        [ac_tag_map.get(pid.lower(), []) for pid in ac_solved]
     )
 
     cf_points = []
@@ -952,10 +829,6 @@ def generate(cf, ac):
             cf_points.append((int(item["ratingUpdateTimeSeconds"]), int(item["newRating"])))
         except (KeyError, TypeError, ValueError):
             continue
-    ac_points = [
-        point for item in ac_history
-        if isinstance(item, dict) and (point := ac_rating_point(item)) is not None
-    ]
 
     cf_ranks, cf_contest_times = [], []
     for item in cf_history:
@@ -981,39 +854,13 @@ def generate(cf, ac):
     )
     cf_contests = len(cf_history)
 
-    ac_places, ac_contest_times = [], []
-    for item in ac_history:
-        if not isinstance(item, dict):
-            continue
-        point = ac_rating_point(item)
-        if point:
-            ac_contest_times.append(point[0])
-        try:
-            ac_places.append(int(item["Place"]))
-        except (KeyError, TypeError, ValueError):
-            pass
-    ac_best_rank = min(ac_places) if ac_places else None
-    ac_worst_rank = max(ac_places) if ac_places else None
-    ac_first_date = (
-        datetime.fromtimestamp(min(ac_contest_times), timezone.utc).strftime("%Y-%m-%d")
-        if ac_contest_times else "—"
-    )
-    ac_last_date = (
-        datetime.fromtimestamp(max(ac_contest_times), timezone.utc).strftime("%Y-%m-%d")
-        if ac_contest_times else "—"
-    )
-    ac_contests = len(ac_history)
-
     cf_current, cf_peak = info.get("rating"), info.get("maxRating")
-    ac_current = ac_points[-1][1] if ac_points else None
-    ac_peak = max((point[1] for point in ac_points), default=None)
     cf_badge = str(info.get("rank") or "Unrated").title()
     cf_rank_value = str(info.get("maxRank") or "—")
-    ac_badge = atcoder_rating_name(ac_current)
-    ac_rank_value = str(ac_best_rank) if ac_best_rank is not None else "—"
     now = datetime.now(timezone.utc)
     updated = now.strftime("%Y-%m-%d %H:%M UTC")
     asset_version = now.strftime("%Y%m%d%H%M")
+    avatar_data = fetch_avatar(info)
 
     def asset(name):
         # Bust GitHub's image proxy cache when the committed SVG changes.
@@ -1033,15 +880,8 @@ def generate(cf, ac):
         problem = record["problem"]
         rating_value = problem.get("rating")
         recent.append((
-            record["last"], "Codeforces", str(problem.get("name") or key), cf_url(problem),
+            record["last"], str(problem.get("name") or key), cf_url(problem),
             str(int(rating_value)) if isinstance(rating_value, (int, float)) else "Unrated",
-        ))
-    for pid, record in ac_solved.items():
-        model = models.get(pid, {}) if isinstance(models, dict) else {}
-        difficulty = model.get("difficulty") if isinstance(model, dict) else None
-        recent.append((
-            record["last"], "AtCoder", ac_titles.get(pid, pid), ac_url(pid),
-            str(max(0, round(difficulty))) if isinstance(difficulty, (int, float)) else "Unrated",
         ))
     recent.sort(key=lambda item: item[0], reverse=True)
     recent = recent[:10]
@@ -1049,19 +889,7 @@ def generate(cf, ac):
     lines = [
         f"**Last updated:** {updated}",
         "",
-        "## Overall Statistics",
-        "",
-        "| Total solved | Codeforces | AtCoder |",
-        "| ---: | ---: | ---: |",
-        f"| **{number(len(cf_solved) + len(ac_solved))}** | "
-        f"{number(len(cf_solved))} | {number(len(ac_solved))} |",
-        "",
-        "<sub>Each platform is de-duplicated separately. A problem solved on both "
-        "platforms is counted once on each platform.</sub>",
-        "",
         "## Codeforces",
-        "",
-        f"**Handle:** [`{CF}`](https://codeforces.com/profile/{CF})",
         "",
         f"![Codeforces profile]({asset('codeforces-profile.svg')})",
         "",
@@ -1075,45 +903,28 @@ def generate(cf, ac):
         "",
         f"![Codeforces problem solving heatmap]({asset('codeforces-heatmap.svg')})",
         "",
-        "## AtCoder",
-        "",
-        f"**Handle:** [`{AC}`](https://atcoder.jp/users/{AC})",
-        "",
-        f"![AtCoder profile]({asset('atcoder-profile.svg')})",
-        "",
-        f"![AtCoder contest stats]({asset('atcoder-contests.svg')})",
-        "",
-        f"![AtCoder rating changes]({asset('atcoder-rating.svg')})",
-        "",
-        f"![AtCoder problems solved by difficulty]({asset('atcoder-difficulty.svg')})",
-        "",
-        f"![AtCoder tags distribution]({asset('atcoder-tags.svg')})",
-        "",
-        f"![AtCoder problem solving heatmap]({asset('atcoder-heatmap.svg')})",
-        "",
         "## Recent Solved Problems",
         "",
-        "| Platform | Problem | Difficulty |",
-        "| --- | --- | ---: |",
+        "| Problem | Difficulty |",
+        "| --- | ---: |",
     ]
     if recent:
-        for _, platform, name, url, difficulty in recent:
-            lines.append(f"| {platform} | [{md(shorten(name, 80))}]({url}) | {difficulty} |")
+        for _, name, url, difficulty in recent:
+            lines.append(f"| [{md(shorten(name, 80))}]({url}) | {difficulty} |")
     else:
-        lines.append("| — | No accepted submissions yet | — |")
+        lines.append("| No accepted submissions yet | — |")
     lines += [
         "",
-        f"<sub>Rating histograms count rated problems only: {cf_unrated:,} Codeforces "
-        f"and {ac_unrated:,} AtCoder solved problems have no rating or difficulty "
-        "estimate and are excluded. Tags Distribution groups the top 8 tags and puts "
-        "the rest into Other; a problem may contribute to more than one tag. AtCoder "
-        "tags come from the optional mapping; untagged problems do not contribute to "
-        "the pie. Heatmaps cover the last 52 weeks in UTC.</sub>",
+        f"<sub>Rating histograms count rated problems only: {cf_unrated:,} solved "
+        "problems have no official Codeforces rating and are excluded. Tags "
+        f"Distribution groups the top 8 official tags and puts the rest into Other; "
+        f"a problem may contribute to more than one tag ({cf_tag_total:,} tag "
+        "occurrences). Heatmap covers the last 52 weeks in UTC.</sub>",
     ]
 
     write_profile_svg(
         "Codeforces", CF, cf_badge, rating(cf_current), rating(cf_peak),
-        "Max Rank", cf_rank_value, "#2563eb", "codeforces-profile.svg",
+        "Max Rank", cf_rank_value, "#2563eb", "codeforces-profile.svg", avatar_data,
     )
     write_contest_stats_svg(
         "Contest Stats",
@@ -1141,49 +952,16 @@ def generate(cf, ac):
     )
     write_pie_svg("Tags Distribution", cf_tag_items, "codeforces-tags.svg")
 
-    write_profile_svg(
-        "AtCoder", AC, ac_badge, rating(ac_current), rating(ac_peak),
-        "Best Rank", ac_rank_value, "#10b981", "atcoder-profile.svg",
-    )
-    write_contest_stats_svg(
-        "Contest Stats",
-        [
-            ("trophy", "#f59e0b", number(ac_contests), "Contests"),
-            ("up", "#10b981", rank_text(ac_best_rank), "Best Rank"),
-            ("down", "#ef4444", rank_text(ac_worst_rank), "Worst Rank"),
-            ("calendar", "#8b5cf6", ac_first_date, "First Contest"),
-            ("calendar", "#ec4899", ac_last_date, "Last Contest"),
-            ("trophy", "#10b981", number(len(ac_solved)), "Total Solved"),
-        ],
-        "atcoder-contests.svg",
-    )
-    write_rating_svg(
-        "Rating Changes Over Time", ac_points, "atcoder-rating.svg",
-        "#10b981", AC_RATING_THRESHOLDS,
-    )
-    write_heatmap_svg(
-        "AtCoder · Problem Solving Heatmap", ac_activity,
-        "atcoder-heatmap.svg", AC_HEATMAP_COLORS,
-    )
-    write_histogram_svg(
-        "Problems Solved by Difficulty", ac_entries, "atcoder-difficulty.svg",
-        "#10b981", "Estimated Difficulty",
-    )
-    write_pie_svg("Tags Distribution", ac_tag_items, "atcoder-tags.svg")
-
     return "\n".join(lines), {
         "generated_at_utc": updated,
         "codeforces_solved": len(cf_solved),
-        "atcoder_solved": len(ac_solved),
-        "total_solved": len(cf_solved) + len(ac_solved),
         "codeforces_contests": cf_contests,
-        "atcoder_contests": ac_contests,
         "codeforces_rating": cf_current,
         "codeforces_peak_rating": cf_peak,
-        "atcoder_rating": ac_current,
-        "atcoder_peak_rating": ac_peak,
+        "codeforces_best_rank": cf_best_rank,
+        "codeforces_worst_rank": cf_worst_rank,
         "codeforces_tag_occurrences": cf_tag_total,
-        "atcoder_tag_occurrences": ac_tag_total,
+        "codeforces_unrated": cf_unrated,
     }
 
 
@@ -1202,9 +980,8 @@ def main():
     DATA.mkdir(exist_ok=True)
     ASSETS.mkdir(exist_ok=True)
     try:
-        cf = fetch_cf()
-        ac = fetch_ac()
-        section, summary = generate(cf, ac)
+        info, rating, submissions = fetch_cf()
+        section, summary = generate(info, rating, submissions)
         update_readme(section)
         save(DATA / "summary.json", summary)
         print(json.dumps(summary, ensure_ascii=False, indent=2))

@@ -50,12 +50,6 @@ jobs:
           pip install -r requirements.txt
 
       - name: Generate statistics
-        env:
-          # Optional community-maintained AtCoder problem -> tag JSON mapping.
-          # Leave the repository variable unset to use the committed
-          # data/atcoder_tags.json file, or to count all AtCoder problems as
-          # Unclassified.
-          ATCODER_TAGS_URL: ${{ vars.ATCODER_TAGS_URL }}
         run: |
           python scripts/update_profile.py
 
