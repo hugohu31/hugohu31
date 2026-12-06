@@ -30,6 +30,12 @@ jobs:
       - name: Install dependencies
         run: python -m pip install --upgrade pip && pip install -r requirements.txt
       - name: Fetch data and update README/SVG
+        env:
+          # Optional community-maintained AtCoder problem -> tag JSON mapping.
+          # Leave the repository variable unset to use a committed
+          # data/atcoder_tags.json file, or to count all AtCoder problems as
+          # Unclassified.
+          ATCODER_TAGS_URL: ${{ vars.ATCODER_TAGS_URL }}
         run: python scripts/update_profile.py
       - name: Commit generated profile
         run: |

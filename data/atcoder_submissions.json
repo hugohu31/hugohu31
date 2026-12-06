@@ -1,0 +1,98 @@
+[
+  {
+    "id": 81277554,
+    "epoch_second": 1796472399,
+    "problem_id": "abc487_a",
+    "contest_id": "abc487",
+    "user_id": "Basking",
+    "language": "C++23 (GCC 15.2.0)",
+    "point": 100.0,
+    "length": 560,
+    "result": "AC",
+    "execution_time": 1
+  },
+  {
+    "id": 81287765,
+    "epoch_second": 1796473020,
+    "problem_id": "abc487_b",
+    "contest_id": "abc487",
+    "user_id": "Basking",
+    "language": "C++23 (GCC 15.2.0)",
+    "point": 0.0,
+    "length": 577,
+    "result": "WA",
+    "execution_time": 1
+  },
+  {
+    "id": 81289507,
+    "epoch_second": 1796473162,
+    "problem_id": "abc487_b",
+    "contest_id": "abc487",
+    "user_id": "Basking",
+    "language": "C++23 (GCC 15.2.0)",
+    "point": 200.0,
+    "length": 584,
+    "result": "AC",
+    "execution_time": 1
+  },
+  {
+    "id": 81301391,
+    "epoch_second": 1796474478,
+    "problem_id": "abc487_c",
+    "contest_id": "abc487",
+    "user_id": "Basking",
+    "language": "C++23 (GCC 15.2.0)",
+    "point": 300.0,
+    "length": 1999,
+    "result": "AC",
+    "execution_time": 53
+  },
+  {
+    "id": 81306661,
+    "epoch_second": 1796475309,
+    "problem_id": "abc487_d",
+    "contest_id": "abc487",
+    "user_id": "Basking",
+    "language": "C++23 (GCC 15.2.0)",
+    "point": 400.0,
+    "length": 2320,
+    "result": "AC",
+    "execution_time": 109
+  },
+  {
+    "id": 81316983,
+    "epoch_second": 1796477352,
+    "problem_id": "abc487_e",
+    "contest_id": "abc487",
+    "user_id": "Basking",
+    "language": "C++23 (GCC 15.2.0)",
+    "point": 0.0,
+    "length": 1993,
+    "result": "WA",
+    "execution_time": 1
+  },
+  {
+    "id": 81318200,
+    "epoch_second": 1796477608,
+    "problem_id": "abc487_a",
+    "contest_id": "abc487",
+    "user_id": "Basking",
+    "language": "C++23 (GCC 15.2.0)",
+    "point": 0.0,
+    "length": 1993,
+    "result": "WA",
+    "execution_time": 1
+  },
+  {
+    "id": 81318241,
+    "epoch_second": 1796477616,
+    "problem_id": "abc487_e",
+    "contest_id": "abc487",
+    "user_id": "Basking",
+    "language": "C++23 (GCC 15.2.0)",
+    "point": 450.0,
+    "length": 1993,
+    "result": "AC",
+    "execution_time": 1
+  }
+]
