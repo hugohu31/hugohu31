@@ -20,7 +20,7 @@ The workflow declares `permissions: contents: write` and uses GitHub's built-in 
 
 ## 3. Run the first update
 
-Open **Actions → Update competitive programming profile → Run workflow**.
+Open **Actions → Update Competitive Programming Stats → Run workflow**.
 Wait for completion, then refresh your GitHub profile. The scheduled job runs daily at **00:17 UTC** (GitHub may delay scheduled jobs during busy periods).
 
 ## 4. Local run (optional)
@@ -104,7 +104,7 @@ combines the two platforms.
 
 ## 8. Troubleshooting
 
-- **Workflow is missing:** confirm `.github/workflows/update-stats.yml` is committed to the default branch.
+- **Workflow is missing:** confirm `.github/workflows/main.yml` is committed to the default branch.
 - **Permission denied on push:** set Actions workflow permissions to **Read and write permissions**.
 - **API/network error:** inspect the Actions log and rerun later. AtCoder Problems is community-maintained and its API may change or be temporarily unavailable.
 - **No README changes:** there may be no new data, or GitHub may have delayed the scheduled run.

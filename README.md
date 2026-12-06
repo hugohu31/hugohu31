@@ -9,7 +9,7 @@ I mainly solve algorithmic problems using C++.
 - 📚 Technical blog: [Technical Knowledge Hub](https://hugohu31.github.io/)
 
 <!-- CP-STATS:START -->
-**Last updated:** 2026-12-06 14:44 UTC
+**Last updated:** 2026-12-06 14:46 UTC
 
 ## Overall Statistics
 
@@ -29,15 +29,15 @@ I mainly solve algorithmic problems using C++.
 
 ### Rating History
 
-![Codeforces rating history](assets/codeforces-rating.svg?v=202612061444)
+![Codeforces rating history](assets/codeforces-rating.svg?v=202612061446)
 
 ### Problem Solving Heatmap
 
-![Codeforces problem solving heatmap](assets/codeforces-heatmap.svg?v=202612061444)
+![Codeforces problem solving heatmap](assets/codeforces-heatmap.svg?v=202612061446)
 
 ### Problem Rating Distribution
 
-![Codeforces problem rating distribution](assets/codeforces-difficulty.svg?v=202612061444)
+![Codeforces problem rating distribution](assets/codeforces-difficulty.svg?v=202612061446)
 
 ## AtCoder Statistics
 
@@ -49,15 +49,15 @@ I mainly solve algorithmic problems using C++.
 
 ### Rating History
 
-![AtCoder rating history](assets/atcoder-rating.svg?v=202612061444)
+![AtCoder rating history](assets/atcoder-rating.svg?v=202612061446)
 
 ### Problem Solving Heatmap
 
-![AtCoder problem solving heatmap](assets/atcoder-heatmap.svg?v=202612061444)
+![AtCoder problem solving heatmap](assets/atcoder-heatmap.svg?v=202612061446)
 
 ### Problem Difficulty Distribution
 
-![AtCoder problem difficulty distribution](assets/atcoder-difficulty.svg?v=202612061444)
+![AtCoder problem difficulty distribution](assets/atcoder-difficulty.svg?v=202612061446)
 
 ## Algorithm Categories
 
@@ -67,7 +67,7 @@ I mainly solve algorithmic problems using C++.
 
 | Codeforces | AtCoder |
 | --- | --- |
-| ![Codeforces algorithm categories](assets/codeforces-tags.svg?v=202612061444) | ![AtCoder algorithm categories](assets/atcoder-tags.svg?v=202612061444) |
+| ![Codeforces algorithm categories](assets/codeforces-tags.svg?v=202612061446) | ![AtCoder algorithm categories](assets/atcoder-tags.svg?v=202612061446) |
 
 ## Recent Solved Problems
 
