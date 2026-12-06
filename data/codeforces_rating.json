@@ -1,0 +1,110 @@
+[
+  {
+    "contestId": 2108,
+    "contestName": "Codeforces Round 1022 (Div. 2)",
+    "handle": "Serpent_01",
+    "rank": 5681,
+    "ratingUpdateTimeSeconds": 1746117300,
+    "oldRating": 0,
+    "newRating": 449
+  },
+  {
+    "contestId": 2107,
+    "contestName": "Codeforces Round 1023 (Div. 2)",
+    "handle": "Serpent_01",
+    "rank": 5375,
+    "ratingUpdateTimeSeconds": 1746463800,
+    "oldRating": 449,
+    "newRating": 763
+  },
+  {
+    "contestId": 2109,
+    "contestName": "Codeforces Round 1025 (Div. 2)",
+    "handle": "Serpent_01",
+    "rank": 4558,
+    "ratingUpdateTimeSeconds": 1747500600,
+    "oldRating": 763,
+    "newRating": 1025
+  },
+  {
+    "contestId": 2110,
+    "contestName": "Codeforces Round 1026 (Div. 2)",
+    "handle": "Serpent_01",
+    "rank": 3263,
+    "ratingUpdateTimeSeconds": 1748104500,
+    "oldRating": 1025,
+    "newRating": 1228
+  },
+  {
+    "contestId": 2111,
+    "contestName": "Educational Codeforces Round 179 (Rated for Div. 2)",
+    "handle": "Serpent_01",
+    "rank": 4516,
+    "ratingUpdateTimeSeconds": 1748968500,
+    "oldRating": 1228,
+    "newRating": 1317
+  },
+  {
+    "contestId": 2132,
+    "contestName": "Codeforces Round 1043 (Div. 3)",
+    "handle": "Serpent_01",
+    "rank": 830,
+    "ratingUpdateTimeSeconds": 1755795000,
+    "oldRating": 1317,
+    "newRating": 1473
+  },
+  {
+    "contestId": 2144,
+    "contestName": "Educational Codeforces Round 182 (Rated for Div. 2)",
+    "handle": "Serpent_01",
+    "rank": 1785,
+    "ratingUpdateTimeSeconds": 1757954100,
+    "oldRating": 1473,
+    "newRating": 1535
+  },
+  {
+    "contestId": 2169,
+    "contestName": "Educational Codeforces Round 184 (Rated for Div. 2)",
+    "handle": "Serpent_01",
+    "rank": 4723,
+    "ratingUpdateTimeSeconds": 1763138100,
+    "oldRating": 1535,
+    "newRating": 1490
+  },
+  {
+    "contestId": 2175,
+    "contestName": "Codeforces Round 1069 (Div. 2)",
+    "handle": "Serpent_01",
+    "rank": 1553,
+    "ratingUpdateTimeSeconds": 1765016100,
+    "oldRating": 1490,
+    "newRating": 1506
+  },
+  {
+    "contestId": 2266,
+    "contestName": "Codeforces Round 1122 (Div. 3)",
+    "handle": "Serpent_01",
+    "rank": 2,
+    "ratingUpdateTimeSeconds": 1790010300,
+    "oldRating": 1506,
+    "newRating": 1834
+  },
+  {
+    "contestId": 2284,
+    "contestName": "Codeforces Round 1132 (Div. 2)",
+    "handle": "Serpent_01",
+    "rank": 2654,
+    "ratingUpdateTimeSeconds": 1793983800,
+    "oldRating": 1834,
+    "newRating": 1729
+  },
+  {
+    "contestId": 2280,
+    "contestName": "Codeforces Round 1133 (Div. 2)",
+    "handle": "Serpent_01",
+    "rank": 1237,
+    "ratingUpdateTimeSeconds": 1794071100,
+    "oldRating": 1729,
+    "newRating": 1688
+  }
+]
