@@ -5,11 +5,10 @@ The generated profile is Codeforces-only and image-first:
 
 * profile card with the real Codeforces avatar, rating and rank
 * contest statistics cards
-* rating changes over time
-* problems solved by rating
 * tags distribution
 
-No Markdown tables and no activity heatmap are generated.
+No Markdown tables, activity heatmap, rating curve, or rating histogram are
+generated.
 """
 import base64
 import json
@@ -43,8 +42,7 @@ PIE_COLORS = [
     "#64748b",  # gray (Other)
 ]
 
-CF_RATING_THRESHOLDS = [1200, 1400, 1600, 1900, 2100, 2300, 2400, 2600, 3000]
-RATING_LINE_COLORS = ["#16a34a", "#0d9488", "#2563eb", "#7c3aed", "#db2777", "#f59e0b"]
+
 
 
 def load(path, default):
@@ -312,220 +310,6 @@ def write_contest_stats_svg(title, cards, filename):
     (ASSETS / filename).write_text("".join(parts), encoding="utf-8")
 
 
-def write_rating_svg(title, points, filename, color, thresholds):
-    w, h = 900, 360
-    left, right, top, bottom = 76, 30, 72, 58
-    plot_w, plot_h = w - left - right, h - top - bottom
-    parts = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 {w} {h}" '
-        f'role="img" aria-label="{esc(title)}">',
-        f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="14" fill="#fff" stroke="#e5e7eb"/>',
-        f'<text x="28" y="38" font-family="Arial,sans-serif" font-size="20" '
-        f'font-weight="700" fill="#111827">{esc(title)}</text>',
-    ]
-    if not points:
-        parts.append(
-            f'<text x="{w / 2:.1f}" y="{top + plot_h / 2:.1f}" text-anchor="middle" '
-            f'font-size="13" fill="#9ca3af">No rated contests yet</text></svg>'
-        )
-        (ASSETS / filename).write_text("".join(parts), encoding="utf-8")
-        return
-
-    values = [point[1] for point in points]
-    low = max(0, min(values) - 100)
-    high = max(values) + 100
-    if high <= low:
-        high = low + 1
-    plotted = points[-120:]
-
-    visible = [threshold for threshold in thresholds if low <= threshold <= high]
-    if len(visible) > 5:
-        indices = sorted({round(index * (len(visible) - 1) / 4) for index in range(5)})
-        visible = [visible[index] for index in indices]
-    if not visible:
-        span = high - low
-        visible = sorted({int(low + span * index / 4) for index in range(1, 4)})
-
-    def x_of(index):
-        return left + index * plot_w / max(1, len(plotted) - 1)
-
-    def y_of(value):
-        return top + (high - value) * plot_h / (high - low)
-
-    parts.append(
-        f'<rect x="{left}" y="{top}" width="{plot_w}" height="{plot_h}" rx="8" '
-        f'fill="none" stroke="#eef1f5"/>'
-    )
-
-    count = len(plotted)
-    if count > 1:
-        step = max(1, count // 4)
-        label_indices = list(range(0, count - 1, step))
-        if label_indices and count - 1 - label_indices[-1] < step:
-            label_indices[-1] = count - 1
-        elif label_indices and label_indices[-1] != count - 1:
-            label_indices.append(count - 1)
-    else:
-        label_indices = [0]
-
-    for index in label_indices:
-        x = x_of(index)
-        parts.append(
-            f'<line x1="{x:.1f}" y1="{top}" x2="{x:.1f}" y2="{top + plot_h}" '
-            f'stroke="#eef1f5" stroke-dasharray="3 4"/>'
-        )
-
-    for index, threshold in enumerate(visible):
-        line_color = RATING_LINE_COLORS[index % len(RATING_LINE_COLORS)]
-        y = y_of(threshold)
-        parts.append(
-            f'<line x1="{left}" y1="{y:.1f}" x2="{left + plot_w}" y2="{y:.1f}" '
-            f'stroke="{line_color}" stroke-width="1.2" stroke-dasharray="4 4"/>'
-            f'<text x="{left - 12}" y="{y + 4:.1f}" text-anchor="end" '
-            f'font-size="11" fill="{line_color}">{threshold}</text>'
-        )
-
-    coords = [(x_of(index), y_of(value)) for index, (_, value) in enumerate(plotted)]
-    if len(coords) == 1:
-        path = f"M {coords[0][0]:.1f} {coords[0][1]:.1f}"
-    else:
-        path_parts = [f"M {coords[0][0]:.1f} {coords[0][1]:.1f}"]
-        for index in range(len(coords) - 1):
-            p0 = coords[index - 1] if index > 0 else coords[index]
-            p1 = coords[index]
-            p2 = coords[index + 1]
-            p3 = coords[index + 2] if index + 2 < len(coords) else p2
-            cp1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)
-            cp2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
-            path_parts.append(
-                f"C {cp1[0]:.1f} {cp1[1]:.1f} {cp2[0]:.1f} {cp2[1]:.1f} "
-                f"{p2[0]:.1f} {p2[1]:.1f}"
-            )
-        path = " ".join(path_parts)
-
-    def band_color(value):
-        band = 0
-        for index, threshold in enumerate(visible):
-            if value >= threshold:
-                band = index + 1
-        return RATING_LINE_COLORS[min(band, len(RATING_LINE_COLORS) - 1)]
-
-    parts.append(
-        f'<path d="{path}" fill="none" stroke="{color}" stroke-width="3" '
-        f'stroke-linecap="round" stroke-linejoin="round"/>'
-    )
-    for index, (x, y) in enumerate(coords):
-        radius = 5.0 if index == len(coords) - 1 else 3.5
-        parts.append(
-            f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{radius}" '
-            f'fill="{band_color(plotted[index][1])}" stroke="#fff" stroke-width="1.5"/>'
-        )
-
-    parts.append(
-        f'<line x1="{left}" y1="{top + plot_h}" x2="{left + plot_w}" '
-        f'y2="{top + plot_h}" stroke="#d1d5db"/>'
-    )
-    for index in label_indices:
-        x = x_of(index)
-        parts.append(
-            f'<line x1="{x:.1f}" y1="{top + plot_h}" x2="{x:.1f}" y2="{top + plot_h + 5}" '
-            f'stroke="#d1d5db"/>'
-            f'<text x="{x:.1f}" y="{h - 28}" text-anchor="middle" font-size="11" '
-            f'fill="#6b7280">Contest {index + 1}</text>'
-        )
-    parts.append("</svg>")
-    (ASSETS / filename).write_text("".join(parts), encoding="utf-8")
-
-
-def rounded_top_bar(x, y, width, height, radius, color, tip):
-    radius = min(radius, width / 2, height)
-    path = (
-        f"M{x:.1f} {y + height:.1f} L{x:.1f} {y + radius:.1f} "
-        f"Q{x:.1f} {y:.1f} {x + radius:.1f} {y:.1f} "
-        f"L{x + width - radius:.1f} {y:.1f} "
-        f"Q{x + width:.1f} {y:.1f} {x + width:.1f} {y + radius:.1f} "
-        f"L{x + width:.1f} {y + height:.1f} Z"
-    )
-    return f'<path d="{path}" fill="{color}"><title>{esc(tip)}</title></path>'
-
-
-def write_histogram_svg(title, entries, filename, color, x_label):
-    width, height = 900, 400
-    left, right, top, bottom = 64, 28, 84, 84
-    plot_w, plot_h = width - left - right, height - top - bottom
-    parts = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 {width} {height}" '
-        f'role="img" aria-label="{esc(title)}">',
-        f'<rect x="1" y="1" width="{width - 2}" height="{height - 2}" rx="14" '
-        f'fill="#fff" stroke="#e5e7eb"/>',
-        f'<text x="28" y="38" font-family="Arial,sans-serif" font-size="20" '
-        f'font-weight="700" fill="#111827">{esc(title)}</text>',
-    ]
-    if not entries:
-        parts.append(
-            f'<text x="{width / 2:.1f}" y="{top + plot_h / 2:.1f}" text-anchor="middle" '
-            f'font-size="13" fill="#9ca3af">No solved problems yet</text></svg>'
-        )
-        (ASSETS / filename).write_text("".join(parts), encoding="utf-8")
-        return
-
-    maximum = max(count for _, count, _ in entries)
-    if maximum <= 4:
-        axis_max, divisions = 4, 4
-    else:
-        raw = maximum / 4
-        if raw >= 5:
-            step = max(1, math.ceil(raw / 5) * 5)
-        else:
-            step = max(1, math.ceil(raw))
-        axis_max, divisions = step * 4, 4
-
-    for index in range(divisions + 1):
-        value = axis_max * index / divisions
-        y = top + plot_h - plot_h * index / divisions
-        parts.append(
-            f'<line x1="{left}" y1="{y:.1f}" x2="{left + plot_w}" y2="{y:.1f}" '
-            f'stroke="#e5e7eb" stroke-dasharray="3 4"/>'
-            f'<text x="{left - 10}" y="{y + 4:.1f}" text-anchor="end" '
-            f'font-size="11" fill="#6b7280">{value:g}</text>'
-        )
-
-    slot = plot_w / len(entries)
-    bar_w = min(30.0, slot * 0.6)
-    for index, (label, count, full_label) in enumerate(entries):
-        center = left + slot * (index + 0.5)
-        if count:
-            bar_h = plot_h * count / axis_max
-            y = top + plot_h - bar_h
-            parts.append(
-                rounded_top_bar(
-                    center - bar_w / 2, y, bar_w, bar_h, 4, color,
-                    f"{full_label}: {count:,} problems",
-                )
-            )
-            parts.append(
-                f'<text x="{center:.1f}" y="{y - 6:.1f}" text-anchor="middle" '
-                f'font-size="11" fill="#374151">{count:,}</text>'
-            )
-        tx, ty = center, top + plot_h + 18
-        parts.append(
-            f'<text x="{tx:.1f}" y="{ty:.1f}" transform="rotate(-45 {tx:.1f} {ty:.1f})" '
-            f'text-anchor="end" font-size="10" fill="#6b7280">{esc(label)}</text>'
-        )
-
-    parts.append(
-        f'<line x1="{left}" y1="{top + plot_h}" x2="{left + plot_w}" '
-        f'y2="{top + plot_h}" stroke="#d1d5db"/>'
-        f'<text x="{left + plot_w / 2:.1f}" y="{height - 14}" text-anchor="middle" '
-        f'font-size="12" fill="#6b7280">{esc(x_label)}</text>'
-        f'<text x="20" y="{top + plot_h / 2:.1f}" '
-        f'transform="rotate(-90 20 {top + plot_h / 2:.1f})" text-anchor="middle" '
-        f'font-size="12" fill="#6b7280">Solved</text>'
-    )
-    parts.append("</svg>")
-    (ASSETS / filename).write_text("".join(parts), encoding="utf-8")
-
-
 def write_pie_svg(title, items, filename):
     width, height = 900, 400
     parts = [
@@ -633,45 +417,11 @@ def tag_distribution(tag_lists, top_n=8):
     return items, total
 
 
-def histogram_entries(counter, step, start_min):
-    """Build ordered histogram buckets between the lowest and highest used bucket."""
-    used = [bucket for bucket, count in counter.items() if count > 0]
-    if used:
-        start = max(start_min, min(used))
-        end = max(used)
-    else:
-        start = end = start_min
-    return [
-        (str(bucket), counter.get(bucket, 0), f"{bucket}–{bucket + step - 1}")
-        for bucket in range(start, end + step, step)
-    ]
-
-
 def generate(info, cf_history, cf_submissions):
     cf_solved = build_cf_solved(cf_submissions)
-
-    cf_hist = Counter()
-    cf_unrated = 0
-    for problem in cf_solved.values():
-        rating_value = problem.get("rating")
-        if isinstance(rating_value, (int, float)):
-            bucket = min(3600, max(800, int(rating_value))) // 100 * 100
-            cf_hist[bucket] += 1
-        else:
-            cf_unrated += 1
-    cf_entries = histogram_entries(cf_hist, 100, 800)
     cf_tag_items, cf_tag_total = tag_distribution(
         [problem.get("tags", []) for problem in cf_solved.values()]
     )
-
-    cf_points = []
-    for item in cf_history:
-        if not isinstance(item, dict):
-            continue
-        try:
-            cf_points.append((int(item["ratingUpdateTimeSeconds"]), int(item["newRating"])))
-        except (KeyError, TypeError, ValueError):
-            continue
 
     cf_ranks, cf_contest_times = [], []
     for item in cf_history:
@@ -727,10 +477,6 @@ def generate(info, cf_history, cf_submissions):
         "",
         f"![Codeforces contest stats]({asset('codeforces-contests.svg')})",
         "",
-        f"![Codeforces rating changes]({asset('codeforces-rating.svg')})",
-        "",
-        f"![Codeforces problems solved by rating]({asset('codeforces-difficulty.svg')})",
-        "",
         f"![Codeforces tags distribution]({asset('codeforces-tags.svg')})",
     ]
 
@@ -750,14 +496,6 @@ def generate(info, cf_history, cf_submissions):
         ],
         "codeforces-contests.svg",
     )
-    write_rating_svg(
-        "Rating Changes Over Time", cf_points, "codeforces-rating.svg",
-        "#2563eb", CF_RATING_THRESHOLDS,
-    )
-    write_histogram_svg(
-        "Problems Solved by Rating", cf_entries, "codeforces-difficulty.svg",
-        "#2563eb", "Problem Rating",
-    )
     write_pie_svg("Tags Distribution", cf_tag_items, "codeforces-tags.svg")
 
     return "\n".join(lines), {
@@ -769,7 +507,6 @@ def generate(info, cf_history, cf_submissions):
         "codeforces_best_rank": cf_best_rank,
         "codeforces_worst_rank": cf_worst_rank,
         "codeforces_tag_occurrences": cf_tag_total,
-        "codeforces_unrated": cf_unrated,
     }
 
 

@@ -45,16 +45,14 @@ python scripts/update_profile.py
   `https://codeforces.com/userpic/...` path and embedded as a base64 data URI, so the
   SVG does not depend on an external image request. If the download fails, the card
   falls back to a letter avatar.
-- **Problems Solved by Rating** uses 100-point buckets for official Codeforces problem
-  ratings. Only rated problems are shown; problems without an official rating are
-  excluded.
 - **Tags Distribution** counts each official tag once per solved problem, shows the top
   8 tags, and groups all remaining tags as `Other`. A problem can contribute to more
   than one tag, so the pie represents tag occurrences, not unique solved problems.
 - **Contest Stats** covers the rating history: contest count, best/worst rank,
   first/last contest date, and total unique solved problems.
-- **No Markdown tables and no activity heatmap** are generated. The profile contains
-  only the static introduction and the Codeforces SVG cards/charts.
+- **Image-only output:** no Markdown tables, activity heatmap, rating curve, or rating
+  histogram are generated. The profile contains only the static introduction and three
+  Codeforces SVG cards: profile, contest statistics, and tags distribution.
 - Image links include a `?v=` timestamp so GitHub's image proxy picks up regenerated
   SVGs instead of serving a stale cached copy.
 
@@ -64,8 +62,6 @@ python scripts/update_profile.py
   `<!-- CP-STATS:END -->` is replaced.
 - `assets/codeforces-profile.svg` — profile info card with the real avatar.
 - `assets/codeforces-contests.svg` — six contest-statistics cards.
-- `assets/codeforces-rating.svg` — rating changes over time with rank-threshold lines.
-- `assets/codeforces-difficulty.svg` — problems solved by rating.
 - `assets/codeforces-tags.svg` — top-8 tags pie chart with `Other`.
 - `data/*.json` — cached Codeforces API responses and `summary.json`.
 
