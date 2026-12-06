@@ -8,9 +8,8 @@ The generated profile is Codeforces-only and image-first:
 * rating changes over time
 * problems solved by rating
 * tags distribution
-* 52-week activity heatmap
 
-No Markdown statistics table is generated.
+No Markdown tables and no activity heatmap are generated.
 """
 import base64
 import json
@@ -18,8 +17,8 @@ import math
 import os
 import sys
 import time
-from collections import Counter, defaultdict
-from datetime import datetime, timedelta, timezone
+from collections import Counter
+from datetime import datetime, timezone
 from pathlib import Path
 
 import requests
@@ -31,9 +30,6 @@ SESSION = requests.Session()
 SESSION.headers.update({"User-Agent": "hugohu31-cp-profile/3.0", "Accept": "application/json"})
 TIMEOUT = 40
 _last_cf = 0.0
-
-MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
-          "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 PIE_COLORS = [
     "#2563eb",  # blue
@@ -49,7 +45,6 @@ PIE_COLORS = [
 
 CF_RATING_THRESHOLDS = [1200, 1400, 1600, 1900, 2100, 2300, 2400, 2600, 3000]
 RATING_LINE_COLORS = ["#16a34a", "#0d9488", "#2563eb", "#7c3aed", "#db2777", "#f59e0b"]
-CF_HEATMAP_COLORS = ["#ebedf0", "#c7dcff", "#8bb8ff", "#3d84f5", "#1249c4"]
 
 
 def load(path, default):
@@ -155,25 +150,9 @@ def cf_key(problem):
     return f'{problem.get("problemsetName", "unknown")}-{problem.get("index", "unknown")}'
 
 
-def cf_url(problem):
-    if problem.get("contestId") is not None and problem.get("index"):
-        return f'https://codeforces.com/contest/{problem["contestId"]}/problem/{problem["index"]}'
-    return "https://codeforces.com/problemset"
-
-
 def esc(value):
     return (str(value).replace("&", "&amp;").replace("<", "&lt;")
             .replace(">", "&gt;").replace('"', "&quot;"))
-
-
-def md(value):
-    return (str(value).replace("\\", "\\\\").replace("|", "\\|")
-            .replace("[", "\\[").replace("]", "\\]"))
-
-
-def shorten(value, limit):
-    text = " ".join(str(value).split())
-    return text if len(text) <= limit else text[: limit - 1] + "…"
 
 
 def icon_star(cx, cy, color):
@@ -458,122 +437,6 @@ def write_rating_svg(title, points, filename, color, thresholds):
     (ASSETS / filename).write_text("".join(parts), encoding="utf-8")
 
 
-def write_heatmap_svg(title, activity, filename, colors, weeks=53):
-    """GitHub-style calendar heatmap. Each problem counts on its first AC date."""
-    end = datetime.now(timezone.utc).date()
-    start = end - timedelta(days=end.weekday()) - timedelta(weeks=weeks - 1)
-    counts = Counter()
-    names = defaultdict(list)
-    for timestamp, name in activity:
-        try:
-            day = datetime.fromtimestamp(int(timestamp), timezone.utc).date()
-        except (TypeError, ValueError, OSError, OverflowError):
-            continue
-        if start <= day <= end:
-            counts[day] += 1
-            names[day].append(str(name))
-
-    left, top, cell, pitch = 42, 66, 14, 16
-    width = 900
-    grid_bottom = top + 7 * pitch
-    height = grid_bottom + 46
-    total = sum(counts.values())
-
-    def level(value):
-        if value <= 0:
-            return colors[0]
-        if value == 1:
-            return colors[1]
-        if value == 2:
-            return colors[2]
-        if value <= 4:
-            return colors[3]
-        return colors[4]
-
-    cells = []
-    for week in range(weeks):
-        for weekday in range(7):
-            day = start + timedelta(weeks=week, days=weekday)
-            if day > end:
-                continue
-            value = counts.get(day, 0)
-            tip = f"{day.isoformat()} · {value} problem{'s' if value != 1 else ''}"
-            if value:
-                listed = names[day][:8]
-                tip += ": " + ", ".join(listed)
-                if len(names[day]) > len(listed):
-                    tip += f" (+{len(names[day]) - len(listed)} more)"
-            else:
-                tip += " solved"
-            cells.append(
-                f'<rect x="{left + week * pitch}" y="{top + weekday * pitch}" '
-                f'width="{cell}" height="{cell}" rx="3" fill="{level(value)}">'
-                f"<title>{esc(tip)}</title></rect>"
-            )
-
-    month_labels = []
-    last_x = -999
-    for week in range(weeks):
-        monday = start + timedelta(weeks=week)
-        marker = start if week == 0 else None
-        if marker is None:
-            for offset in range(7):
-                day = monday + timedelta(days=offset)
-                if day > end:
-                    break
-                if day.day == 1:
-                    marker = day
-                    break
-        if marker is None:
-            continue
-        x = left + week * pitch
-        if x - last_x < 30:
-            continue
-        month_labels.append(
-            f'<text x="{x}" y="{top - 9}" font-size="11" fill="#6b7280">'
-            f'{MONTHS[marker.month - 1]}</text>'
-        )
-        last_x = x
-
-    weekday_labels = "".join(
-        f'<text x="{left - 8}" y="{top + row * pitch + 11}" text-anchor="end" '
-        f'font-size="10" fill="#6b7280">{label}</text>'
-        for row, label in ((0, "Mon"), (2, "Wed"), (4, "Fri"))
-    )
-
-    legend_y = grid_bottom + 20
-    legend = [
-        f'<text x="{left}" y="{legend_y + 12}" font-size="10" fill="#6b7280">Less</text>'
-    ]
-    for index, color in enumerate(colors):
-        legend.append(
-            f'<rect x="{left + 34 + index * 18}" y="{legend_y}" width="14" height="14" '
-            f'rx="3" fill="{color}"/>'
-        )
-    legend.append(
-        f'<text x="{left + 34 + 5 * 18 + 4}" y="{legend_y + 12}" '
-        f'font-size="10" fill="#6b7280">More</text>'
-    )
-
-    subtitle = (
-        f"{start.isoformat()} – {end.isoformat()} · "
-        f"{total:,} problems first solved in this period"
-    )
-    svg = (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 {width} {height}" '
-        f'role="img" aria-label="{esc(title)}">'
-        f'<rect x="1" y="1" width="{width - 2}" height="{height - 2}" rx="14" '
-        f'fill="#fff" stroke="#e5e7eb"/>'
-        f'<text x="{left}" y="29" font-family="Arial,sans-serif" font-size="19" '
-        f'font-weight="700" fill="#111827">{esc(title)}</text>'
-        f'<text x="{left}" y="46" font-family="Arial,sans-serif" font-size="11" '
-        f'fill="#6b7280">{esc(subtitle)}</text>'
-        + "".join(month_labels) + weekday_labels + "".join(cells) + "".join(legend) +
-        "</svg>"
-    )
-    (ASSETS / filename).write_text(svg, encoding="utf-8")
-
-
 def rounded_top_bar(x, y, width, height, radius, color, tip):
     radius = min(radius, width / 2, height)
     path = (
@@ -744,30 +607,14 @@ def write_pie_svg(title, items, filename):
 
 
 def build_cf_solved(submissions):
-    """Return ``key -> {problem, first, last, submission}`` for unique ACs."""
+    """Return ``key -> problem`` for uniquely accepted problems."""
     solved = {}
     for submission in submissions:
         if submission.get("verdict") != "OK":
             continue
         problem = submission.get("problem")
-        if not isinstance(problem, dict):
-            continue
-        key = cf_key(problem)
-        try:
-            timestamp = int(submission.get("creationTimeSeconds", 0))
-        except (TypeError, ValueError):
-            timestamp = 0
-        record = solved.get(key)
-        if record is None:
-            solved[key] = {
-                "problem": problem, "first": timestamp, "last": timestamp,
-                "submission": submission,
-            }
-        else:
-            record["first"] = min(record["first"], timestamp)
-            if timestamp >= record["last"]:
-                record["last"] = timestamp
-                record["submission"] = submission
+        if isinstance(problem, dict):
+            solved.setdefault(cf_key(problem), problem)
     return solved
 
 
@@ -802,15 +649,11 @@ def histogram_entries(counter, step, start_min):
 
 def generate(info, cf_history, cf_submissions):
     cf_solved = build_cf_solved(cf_submissions)
-    cf_activity = [
-        (record["first"], str(record["problem"].get("name") or key))
-        for key, record in cf_solved.items()
-    ]
 
     cf_hist = Counter()
     cf_unrated = 0
-    for record in cf_solved.values():
-        rating_value = record["problem"].get("rating")
+    for problem in cf_solved.values():
+        rating_value = problem.get("rating")
         if isinstance(rating_value, (int, float)):
             bucket = min(3600, max(800, int(rating_value))) // 100 * 100
             cf_hist[bucket] += 1
@@ -818,7 +661,7 @@ def generate(info, cf_history, cf_submissions):
             cf_unrated += 1
     cf_entries = histogram_entries(cf_hist, 100, 800)
     cf_tag_items, cf_tag_total = tag_distribution(
-        [record["problem"].get("tags", []) for record in cf_solved.values()]
+        [problem.get("tags", []) for problem in cf_solved.values()]
     )
 
     cf_points = []
@@ -875,17 +718,6 @@ def generate(info, cf_history, cf_submissions):
     def rank_text(value):
         return str(value) if value is not None else "—"
 
-    recent = []
-    for key, record in cf_solved.items():
-        problem = record["problem"]
-        rating_value = problem.get("rating")
-        recent.append((
-            record["last"], str(problem.get("name") or key), cf_url(problem),
-            str(int(rating_value)) if isinstance(rating_value, (int, float)) else "Unrated",
-        ))
-    recent.sort(key=lambda item: item[0], reverse=True)
-    recent = recent[:10]
-
     lines = [
         f"**Last updated:** {updated}",
         "",
@@ -900,26 +732,6 @@ def generate(info, cf_history, cf_submissions):
         f"![Codeforces problems solved by rating]({asset('codeforces-difficulty.svg')})",
         "",
         f"![Codeforces tags distribution]({asset('codeforces-tags.svg')})",
-        "",
-        f"![Codeforces problem solving heatmap]({asset('codeforces-heatmap.svg')})",
-        "",
-        "## Recent Solved Problems",
-        "",
-        "| Problem | Difficulty |",
-        "| --- | ---: |",
-    ]
-    if recent:
-        for _, name, url, difficulty in recent:
-            lines.append(f"| [{md(shorten(name, 80))}]({url}) | {difficulty} |")
-    else:
-        lines.append("| No accepted submissions yet | — |")
-    lines += [
-        "",
-        f"<sub>Rating histograms count rated problems only: {cf_unrated:,} solved "
-        "problems have no official Codeforces rating and are excluded. Tags "
-        f"Distribution groups the top 8 official tags and puts the rest into Other; "
-        f"a problem may contribute to more than one tag ({cf_tag_total:,} tag "
-        "occurrences). Heatmap covers the last 52 weeks in UTC.</sub>",
     ]
 
     write_profile_svg(
@@ -941,10 +753,6 @@ def generate(info, cf_history, cf_submissions):
     write_rating_svg(
         "Rating Changes Over Time", cf_points, "codeforces-rating.svg",
         "#2563eb", CF_RATING_THRESHOLDS,
-    )
-    write_heatmap_svg(
-        "Codeforces · Problem Solving Heatmap", cf_activity,
-        "codeforces-heatmap.svg", CF_HEATMAP_COLORS,
     )
     write_histogram_svg(
         "Problems Solved by Rating", cf_entries, "codeforces-difficulty.svg",

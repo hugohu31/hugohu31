@@ -45,18 +45,16 @@ python scripts/update_profile.py
   `https://codeforces.com/userpic/...` path and embedded as a base64 data URI, so the
   SVG does not depend on an external image request. If the download fails, the card
   falls back to a letter avatar.
-- **Heatmap** shows the last 52 weeks. A solved problem contributes to the UTC date of
-  its **first accepted submission**, so re-solving a problem does not inflate activity.
 - **Problems Solved by Rating** uses 100-point buckets for official Codeforces problem
-  ratings. Only rated problems are shown; the number of excluded unrated problems is
-  reported under the chart.
+  ratings. Only rated problems are shown; problems without an official rating are
+  excluded.
 - **Tags Distribution** counts each official tag once per solved problem, shows the top
   8 tags, and groups all remaining tags as `Other`. A problem can contribute to more
   than one tag, so the pie represents tag occurrences, not unique solved problems.
 - **Contest Stats** covers the rating history: contest count, best/worst rank,
   first/last contest date, and total unique solved problems.
-- **No Markdown statistics table** is generated. The numbers are shown in the SVG cards
-  and charts. Only the compact Recent Solved Problems table remains.
+- **No Markdown tables and no activity heatmap** are generated. The profile contains
+  only the static introduction and the Codeforces SVG cards/charts.
 - Image links include a `?v=` timestamp so GitHub's image proxy picks up regenerated
   SVGs instead of serving a stale cached copy.
 
@@ -69,7 +67,6 @@ python scripts/update_profile.py
 - `assets/codeforces-rating.svg` — rating changes over time with rank-threshold lines.
 - `assets/codeforces-difficulty.svg` — problems solved by rating.
 - `assets/codeforces-tags.svg` — top-8 tags pie chart with `Other`.
-- `assets/codeforces-heatmap.svg` — 52-week activity heatmap.
 - `data/*.json` — cached Codeforces API responses and `summary.json`.
 
 ## 7. Troubleshooting
