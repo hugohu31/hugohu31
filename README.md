@@ -9,7 +9,7 @@ I mainly solve algorithmic problems using C++.
 - 📚 Technical blog: [Technical Knowledge Hub](https://hugohu31.github.io/)
 
 <!-- CP-STATS:START -->
-**Last updated:** 2026-12-06 15:05 UTC
+**Last updated:** 2026-12-06 15:06 UTC
 
 ## Overall Statistics
 
@@ -23,33 +23,33 @@ I mainly solve algorithmic problems using C++.
 
 **Handle:** [`Serpent_01`](https://codeforces.com/profile/Serpent_01)
 
-![Codeforces profile](assets/codeforces-profile.svg?v=202612061505)
+![Codeforces profile](assets/codeforces-profile.svg?v=202612061506)
 
-![Codeforces contest stats](assets/codeforces-contests.svg?v=202612061505)
+![Codeforces contest stats](assets/codeforces-contests.svg?v=202612061506)
 
-![Codeforces rating changes](assets/codeforces-rating.svg?v=202612061505)
+![Codeforces rating changes](assets/codeforces-rating.svg?v=202612061506)
 
-![Codeforces problems solved by rating](assets/codeforces-difficulty.svg?v=202612061505)
+![Codeforces problems solved by rating](assets/codeforces-difficulty.svg?v=202612061506)
 
-![Codeforces tags distribution](assets/codeforces-tags.svg?v=202612061505)
+![Codeforces tags distribution](assets/codeforces-tags.svg?v=202612061506)
 
-![Codeforces problem solving heatmap](assets/codeforces-heatmap.svg?v=202612061505)
+![Codeforces problem solving heatmap](assets/codeforces-heatmap.svg?v=202612061506)
 
 ## AtCoder
 
 **Handle:** [`Basking`](https://atcoder.jp/users/Basking)
 
-![AtCoder profile](assets/atcoder-profile.svg?v=202612061505)
+![AtCoder profile](assets/atcoder-profile.svg?v=202612061506)
 
-![AtCoder contest stats](assets/atcoder-contests.svg?v=202612061505)
+![AtCoder contest stats](assets/atcoder-contests.svg?v=202612061506)
 
-![AtCoder rating changes](assets/atcoder-rating.svg?v=202612061505)
+![AtCoder rating changes](assets/atcoder-rating.svg?v=202612061506)
 
-![AtCoder problems solved by difficulty](assets/atcoder-difficulty.svg?v=202612061505)
+![AtCoder problems solved by difficulty](assets/atcoder-difficulty.svg?v=202612061506)
 
-![AtCoder tags distribution](assets/atcoder-tags.svg?v=202612061505)
+![AtCoder tags distribution](assets/atcoder-tags.svg?v=202612061506)
 
-![AtCoder problem solving heatmap](assets/atcoder-heatmap.svg?v=202612061505)
+![AtCoder problem solving heatmap](assets/atcoder-heatmap.svg?v=202612061506)
 
 ## Recent Solved Problems
 

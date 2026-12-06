@@ -846,7 +846,8 @@ def tag_distribution(tag_lists, top_n=8):
     for tags in tag_lists:
         counts.update({str(tag).strip() for tag in tags if str(tag).strip()})
     total = sum(counts.values())
-    top = counts.most_common(top_n)
+    # Stable tie-break by tag name keeps SVG output deterministic across runs.
+    top = sorted(counts.items(), key=lambda item: (-item[1], item[0]))[:top_n]
     other = total - sum(count for _, count in top)
     items = [(name, count) for name, count in top]
     if other:
