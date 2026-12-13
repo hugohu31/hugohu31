@@ -30,10 +30,10 @@
       "startTimeSeconds": 1796481300
     },
     "programmingLanguage": "C++23 (GCC 14-64, msys2)",
-    "verdict": "TESTING",
+    "verdict": "OK",
     "testset": "TESTS",
-    "passedTestCount": 7,
-    "timeConsumedMillis": 0,
+    "passedTestCount": 28,
+    "timeConsumedMillis": 62,
     "memoryConsumedBytes": 0
   },
   {
