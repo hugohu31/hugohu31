@@ -1,5 +1,40 @@
 [
   {
+    "id": 402018171,
+    "contestId": 2283,
+    "creationTimeSeconds": 1797177478,
+    "relativeTimeSeconds": 2147483647,
+    "problem": {
+      "contestId": 2283,
+      "index": "E",
+      "name": "Partition of a Binary String",
+      "type": "PROGRAMMING",
+      "rating": 1900,
+      "tags": [
+        "combinatorics",
+        "dp"
+      ]
+    },
+    "author": {
+      "contestId": 2283,
+      "participantId": 249973597,
+      "members": [
+        {
+          "handle": "Serpent_01"
+        }
+      ],
+      "participantType": "PRACTICE",
+      "ghost": false,
+      "startTimeSeconds": 1793803500
+    },
+    "programmingLanguage": "C++23 (GCC 14-64, msys2)",
+    "verdict": "OK",
+    "testset": "TESTS",
+    "passedTestCount": 19,
+    "timeConsumedMillis": 93,
+    "memoryConsumedBytes": 102400
+  },
+  {
     "id": 401884780,
     "contestId": 2294,
     "creationTimeSeconds": 1797087021,

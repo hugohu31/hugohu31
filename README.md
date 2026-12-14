@@ -8,13 +8,13 @@ I mainly solve algorithmic problems using C++.
 - 📚 Technical blog: [Technical Knowledge Hub](https://hugohu31.github.io/)
 
 <!-- CP-STATS:START -->
-**Last updated:** 2026-12-13 13:31 UTC
+**Last updated:** 2026-12-14 14:13 UTC
 
 ## Codeforces
 
-![Codeforces profile](assets/codeforces-profile.svg?v=202612131331)
+![Codeforces profile](assets/codeforces-profile.svg?v=202612141413)
 
-![Codeforces contest stats](assets/codeforces-contests.svg?v=202612131331)
+![Codeforces contest stats](assets/codeforces-contests.svg?v=202612141413)
 
-![Codeforces tags distribution](assets/codeforces-tags.svg?v=202612131331)
+![Codeforces tags distribution](assets/codeforces-tags.svg?v=202612141413)
 <!-- CP-STATS:END -->
