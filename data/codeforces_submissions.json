@@ -1,5 +1,40 @@
 [
   {
+    "id": 402422829,
+    "contestId": 2230,
+    "creationTimeSeconds": 1797405871,
+    "relativeTimeSeconds": 2147483647,
+    "problem": {
+      "contestId": 2230,
+      "index": "D",
+      "name": "Good Schedule",
+      "type": "PROGRAMMING",
+      "rating": 1700,
+      "tags": [
+        "dp",
+        "greedy"
+      ]
+    },
+    "author": {
+      "contestId": 2230,
+      "participantId": 252314721,
+      "members": [
+        {
+          "handle": "Serpent_01"
+        }
+      ],
+      "participantType": "PRACTICE",
+      "ghost": false,
+      "startTimeSeconds": 1779114900
+    },
+    "programmingLanguage": "C++23 (GCC 14-64, msys2)",
+    "verdict": "OK",
+    "testset": "TESTS",
+    "passedTestCount": 24,
+    "timeConsumedMillis": 171,
+    "memoryConsumedBytes": 6451200
+  },
+  {
     "id": 402301596,
     "contestId": 2230,
     "creationTimeSeconds": 1797343338,
