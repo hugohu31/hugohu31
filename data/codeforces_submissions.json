@@ -1,5 +1,42 @@
 [
   {
+    "id": 402474473,
+    "contestId": 2204,
+    "creationTimeSeconds": 1797430413,
+    "relativeTimeSeconds": 2147483647,
+    "problem": {
+      "contestId": 2204,
+      "index": "D",
+      "name": "Alternating Path",
+      "type": "PROGRAMMING",
+      "rating": 1400,
+      "tags": [
+        "constructive algorithms",
+        "dfs and similar",
+        "graph matchings",
+        "graphs"
+      ]
+    },
+    "author": {
+      "contestId": 2204,
+      "participantId": 233194157,
+      "members": [
+        {
+          "handle": "Serpent_01"
+        }
+      ],
+      "participantType": "PRACTICE",
+      "ghost": false,
+      "startTimeSeconds": 1773671700
+    },
+    "programmingLanguage": "C++23 (GCC 14-64, msys2)",
+    "verdict": "OK",
+    "testset": "TESTS",
+    "passedTestCount": 27,
+    "timeConsumedMillis": 187,
+    "memoryConsumedBytes": 6758400
+  },
+  {
     "id": 402422829,
     "contestId": 2230,
     "creationTimeSeconds": 1797405871,
