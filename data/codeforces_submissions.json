@@ -1,5 +1,77 @@
 [
   {
+    "id": 403883958,
+    "contestId": 2145,
+    "creationTimeSeconds": 1798451476,
+    "relativeTimeSeconds": 2147483647,
+    "problem": {
+      "contestId": 2145,
+      "index": "D",
+      "name": "Inversion Value of a Permutation",
+      "type": "PROGRAMMING",
+      "rating": 1800,
+      "tags": [
+        "constructive algorithms",
+        "dfs and similar",
+        "dp"
+      ]
+    },
+    "author": {
+      "contestId": 2145,
+      "participantId": 223730980,
+      "members": [
+        {
+          "handle": "Serpent_01"
+        }
+      ],
+      "participantType": "PRACTICE",
+      "ghost": false,
+      "startTimeSeconds": 1759761300
+    },
+    "programmingLanguage": "C++23 (GCC 14-64, msys2)",
+    "verdict": "OK",
+    "testset": "TESTS",
+    "passedTestCount": 22,
+    "timeConsumedMillis": 62,
+    "memoryConsumedBytes": 102400
+  },
+  {
+    "id": 403875142,
+    "contestId": 2145,
+    "creationTimeSeconds": 1798443643,
+    "relativeTimeSeconds": 2147483647,
+    "problem": {
+      "contestId": 2145,
+      "index": "C",
+      "name": "Monocarp's String",
+      "type": "PROGRAMMING",
+      "rating": 1300,
+      "tags": [
+        "binary search",
+        "greedy",
+        "strings"
+      ]
+    },
+    "author": {
+      "contestId": 2145,
+      "participantId": 223730980,
+      "members": [
+        {
+          "handle": "Serpent_01"
+        }
+      ],
+      "participantType": "PRACTICE",
+      "ghost": false,
+      "startTimeSeconds": 1759761300
+    },
+    "programmingLanguage": "C++23 (GCC 14-64, msys2)",
+    "verdict": "OK",
+    "testset": "TESTS",
+    "passedTestCount": 24,
+    "timeConsumedMillis": 31,
+    "memoryConsumedBytes": 0
+  },
+  {
     "id": 403602068,
     "contestId": 2170,
     "creationTimeSeconds": 1798206386,
@@ -409,6 +481,7 @@
       "name": "Drama",
       "type": "PROGRAMMING",
       "points": 2000.0,
+      "rating": 1700,
       "tags": [
         "bitmasks",
         "brute force",
@@ -446,6 +519,7 @@
       "name": "Double Split Experiment",
       "type": "PROGRAMMING",
       "points": 1500.0,
+      "rating": 1200,
       "tags": [
         "brute force",
         "data structures",
@@ -482,6 +556,7 @@
       "name": "Domino String",
       "type": "PROGRAMMING",
       "points": 500.0,
+      "rating": 800,
       "tags": [
         "greedy"
       ]
@@ -533,11 +608,11 @@
     },
     "programmingLanguage": "C++23 (GCC 14-64, msys2)",
     "verdict": "PARTIAL",
-    "testset": "TESTS",
-    "passedTestCount": 13,
+    "testset": "TESTS2",
+    "passedTestCount": 71,
     "timeConsumedMillis": 5000,
-    "memoryConsumedBytes": 8294400,
-    "points": 455.989
+    "memoryConsumedBytes": 8396800,
+    "points": 2291.832
   },
   {
     "id": 401636844,
@@ -566,12 +641,11 @@
       "startTimeSeconds": 1796727600
     },
     "programmingLanguage": "C++23 (GCC 14-64, msys2)",
-    "verdict": "PARTIAL",
+    "verdict": "SKIPPED",
     "testset": "TESTS",
     "passedTestCount": 6,
     "timeConsumedMillis": 5000,
-    "memoryConsumedBytes": 3481600,
-    "points": 0.0
+    "memoryConsumedBytes": 3481600
   },
   {
     "id": 401636457,
@@ -600,12 +674,11 @@
       "startTimeSeconds": 1796727600
     },
     "programmingLanguage": "C++23 (GCC 14-64, msys2)",
-    "verdict": "RUNTIME_ERROR",
+    "verdict": "SKIPPED",
     "testset": "TESTS",
     "passedTestCount": 0,
     "timeConsumedMillis": 46,
-    "memoryConsumedBytes": 921600,
-    "points": 0.0
+    "memoryConsumedBytes": 921600
   },
   {
     "id": 401630172,
@@ -634,12 +707,11 @@
       "startTimeSeconds": 1796727600
     },
     "programmingLanguage": "C++23 (GCC 14-64, msys2)",
-    "verdict": "PARTIAL",
+    "verdict": "SKIPPED",
     "testset": "TESTS",
     "passedTestCount": 12,
     "timeConsumedMillis": 5000,
-    "memoryConsumedBytes": 0,
-    "points": 259.388
+    "memoryConsumedBytes": 0
   },
   {
     "id": 401588547,
@@ -668,12 +740,11 @@
       "startTimeSeconds": 1796727600
     },
     "programmingLanguage": "C++23 (GCC 14-64, msys2)",
-    "verdict": "PARTIAL",
+    "verdict": "SKIPPED",
     "testset": "TESTS",
     "passedTestCount": 25,
     "timeConsumedMillis": 1671,
-    "memoryConsumedBytes": 0,
-    "points": 429.57
+    "memoryConsumedBytes": 0
   },
   {
     "id": 401582032,
@@ -702,7 +773,7 @@
       "startTimeSeconds": 1796727600
     },
     "programmingLanguage": "C++23 (GCC 14-64, msys2)",
-    "verdict": "COMPILATION_ERROR",
+    "verdict": "SKIPPED",
     "testset": "TESTS",
     "passedTestCount": 0,
     "timeConsumedMillis": 0,
@@ -735,12 +806,11 @@
       "startTimeSeconds": 1796727600
     },
     "programmingLanguage": "C++23 (GCC 14-64, msys2)",
-    "verdict": "PARTIAL",
+    "verdict": "SKIPPED",
     "testset": "TESTS",
     "passedTestCount": 25,
     "timeConsumedMillis": 1656,
-    "memoryConsumedBytes": 0,
-    "points": 428.888
+    "memoryConsumedBytes": 0
   },
   {
     "id": 401458062,
@@ -753,6 +823,7 @@
       "name": "Koshary II",
       "type": "PROGRAMMING",
       "points": 1000.0,
+      "rating": 800,
       "tags": [
         "constructive algorithms",
         "math"
@@ -788,6 +859,7 @@
       "name": "Domino String",
       "type": "PROGRAMMING",
       "points": 500.0,
+      "rating": 800,
       "tags": [
         "greedy"
       ]
@@ -822,6 +894,7 @@
       "name": "Problem from Yuzhnouralsk",
       "type": "PROGRAMMING",
       "points": 2000.0,
+      "rating": 1700,
       "tags": [
         "data structures",
         "greedy",
@@ -859,6 +932,7 @@
       "name": "Problem from Yuzhnouralsk",
       "type": "PROGRAMMING",
       "points": 2000.0,
+      "rating": 1700,
       "tags": [
         "data structures",
         "greedy",
@@ -912,12 +986,11 @@
       "startTimeSeconds": 1796727600
     },
     "programmingLanguage": "C++23 (GCC 14-64, msys2)",
-    "verdict": "PARTIAL",
+    "verdict": "SKIPPED",
     "testset": "TESTS",
     "passedTestCount": 1,
     "timeConsumedMillis": 5000,
-    "memoryConsumedBytes": 11673600,
-    "points": 28.205
+    "memoryConsumedBytes": 11673600
   },
   {
     "id": 401382925,
@@ -946,12 +1019,11 @@
       "startTimeSeconds": 1796727600
     },
     "programmingLanguage": "C++23 (GCC 14-64, msys2)",
-    "verdict": "PARTIAL",
+    "verdict": "SKIPPED",
     "testset": "TESTS",
     "passedTestCount": 25,
     "timeConsumedMillis": 4546,
-    "memoryConsumedBytes": 4608000,
-    "points": 644.362
+    "memoryConsumedBytes": 4608000
   },
   {
     "id": 401201576,
@@ -964,6 +1036,7 @@
       "name": "Problem from Ust-Katav",
       "type": "PROGRAMMING",
       "points": 1250.0,
+      "rating": 1200,
       "tags": [
         "binary search",
         "data structures"
@@ -999,6 +1072,7 @@
       "name": "Problem from Ust-Katav",
       "type": "PROGRAMMING",
       "points": 1250.0,
+      "rating": 1200,
       "tags": [
         "binary search",
         "data structures"
@@ -1034,6 +1108,7 @@
       "name": "Problem from Chebarkul",
       "type": "PROGRAMMING",
       "points": 750.0,
+      "rating": 900,
       "tags": [
         "data structures",
         "implementation"
@@ -1069,6 +1144,7 @@
       "name": "Problem from Dolgoderevenskoye",
       "type": "PROGRAMMING",
       "points": 500.0,
+      "rating": 800,
       "tags": [
         "math",
         "number theory"
@@ -1541,6 +1617,7 @@
       "index": "E",
       "name": "Blush",
       "type": "PROGRAMMING",
+      "rating": 1600,
       "tags": [
         "binary search",
         "bitmasks",
@@ -1577,6 +1654,7 @@
       "index": "D",
       "name": "Unexpected Precipitation",
       "type": "PROGRAMMING",
+      "rating": 1200,
       "tags": [
         "dp",
         "games"
@@ -1611,6 +1689,7 @@
       "index": "C",
       "name": "Finding Shapes in the Clouds",
       "type": "PROGRAMMING",
+      "rating": 1000,
       "tags": [
         "constructive algorithms",
         "greedy",
@@ -1646,6 +1725,7 @@
       "index": "B",
       "name": "Grapefruit Juice",
       "type": "PROGRAMMING",
+      "rating": 800,
       "tags": [
         "greedy",
         "sortings"
@@ -1680,6 +1760,7 @@
       "index": "A",
       "name": "Picnic for Two",
       "type": "PROGRAMMING",
+      "rating": 800,
       "tags": [
         "implementation",
         "math"
@@ -1860,6 +1941,7 @@
       "name": "Problem from Dolgoderevenskoye",
       "type": "PROGRAMMING",
       "points": 500.0,
+      "rating": 800,
       "tags": [
         "math",
         "number theory"
@@ -2743,6 +2825,7 @@
       "index": "C",
       "name": "Books on a Shelf",
       "type": "PROGRAMMING",
+      "rating": 900,
       "tags": [
         "constructive algorithms",
         "greedy",
@@ -2778,6 +2861,7 @@
       "index": "C",
       "name": "Books on a Shelf",
       "type": "PROGRAMMING",
+      "rating": 900,
       "tags": [
         "constructive algorithms",
         "greedy",
@@ -2813,6 +2897,7 @@
       "index": "B",
       "name": "Stubborn Pen",
       "type": "PROGRAMMING",
+      "rating": 800,
       "tags": [
         "implementation",
         "strings"
@@ -2847,6 +2932,7 @@
       "index": "A",
       "name": "Three Piles",
       "type": "PROGRAMMING",
+      "rating": 800,
       "tags": [
         "implementation",
         "math"
@@ -2881,6 +2967,7 @@
       "index": "A",
       "name": "Three Piles",
       "type": "PROGRAMMING",
+      "rating": 800,
       "tags": [
         "implementation",
         "math"
